@@ -129,7 +129,7 @@ button{color:inherit!important}
 .res-tools input,.res-tools select{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:11px;padding:.35rem .6rem;font-family:var(--sans);outline:none}
 .res-tools input:focus,.res-tools select:focus{border-color:var(--accent)}
 .watch-badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:10px;background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber);margin-left:.35rem;font-family:var(--mono)}
-.tip-card{margin:.25rem 0 .5rem;padding:.6rem .8rem;border-left:2px solid var(--gold);background:var(--surface);border-radius:var(--radius);font-size:12px;line-height:1.55;color:var(--text2);font-family:var(--sans)}
+.tip-card{white-space:normal;margin:.25rem 0 .5rem;padding:.6rem .8rem;border-left:2px solid var(--gold);background:var(--surface);border-radius:var(--radius);font-size:12px;line-height:1.55;color:var(--text2);font-family:var(--sans)}
 .tip-card b{color:var(--text)}
 .help-link{font-size:11px;color:var(--gold);text-decoration:underline;cursor:pointer}
 .check-step{display:flex;gap:.8rem;align-items:flex-start;padding:.65rem 0;border-top:1px solid var(--border)}
@@ -303,7 +303,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="https://assets.cdn.filesafe.space/U7Ai5bVzyDQ7GxWcvBlx/media/6a25a73ff607d4002bb8bee9.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.6.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.6.3</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -371,7 +371,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="https://assets.cdn.filesafe.space/U7Ai5bVzyDQ7GxWcvBlx/media/6a25a73ff607d4002bb8bee9.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.6.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.6.3</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -2169,7 +2169,8 @@ function categorizeAdjustment(text){
     if(seen.has(key)) return; seen.add(key);
     out.push({ raw:p, tip, known:!!hit });
   });
-  return out;
+  // When a specific reason is recognised, drop generic leftovers like "Adjustments & Other Charges"
+  return out.some(c=>c.known) ? out.filter(c=>c.known) : out;
 }
 
 function tipRowHtml(r, colspan){
@@ -3961,7 +3962,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.6.1');
+  console.log('PostageSync initialized v2.6.3');
 
   (async()=>{
     // Handle password reset redirect
