@@ -312,7 +312,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.7.5</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.7.6</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -380,7 +380,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.7.5</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.7.6</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1134,14 +1134,30 @@ async function doSignup() {
     showAuthMsg('Checking your subscription...', 'success');
 
     // Use RPC function to check approval (bypasses RLS for unauthenticated users)
+    // Direct REST call (not sb.rpc): it never waits on the Supabase auth lock, so it can't hang,
+    // and it times out with a clear message instead of sitting on "Checking..." forever.
     let approval = null;
     let approvalError = null;
     try {
-      const result = await sb.rpc('check_user_approval', { user_email: email.toLowerCase() });
-      approval = result.data;
-      approvalError = result.error;
+      const ctl = new AbortController();
+      const timer = setTimeout(()=>ctl.abort(), 12000);
+      const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/check_user_approval', {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_email: email.toLowerCase() }),
+        signal: ctl.signal
+      });
+      clearTimeout(timer);
+      if(!resp.ok) throw new Error('HTTP ' + resp.status);
+      approval = await resp.json();
     } catch(rpcErr) {
-      approvalError = rpcErr;
+      if(rpcErr && rpcErr.name === 'AbortError') {
+        showAuthMsg('This is taking too long. Check your connection, refresh the page and try again.', 'error');
+        return;
+      }
+      console.error('Approval check failed:', rpcErr);
+      showAuthMsg('We could not check your subscription just now. Please refresh and try again, or email info@postagesync.com.', 'error');
+      return;
     }
 
     if(approvalError || !approval || approval.length === 0) {
@@ -1156,7 +1172,7 @@ async function doSignup() {
     showAuthMsg('Creating your account...', 'success');
     const { data, error } = await sb.auth.signUp({ email, password:pass, options:{ data:{ biz_name:name } } });
     if(error){ showAuthMsg(error.message); return; }
-    showAuthMsg('Account created! Check your email to confirm, then sign in.', 'success');
+    showAuthMsg('Account created! Check your email to confirm (look in your junk or spam folder too), then sign in.', 'success');
   } catch(e) {
     console.error('Signup error:', e);
     showAuthMsg('Something went wrong: ' + e.message);
@@ -1229,7 +1245,8 @@ async function doPasswordReset() {
 
 sb.auth.onAuthStateChange(async (event, session) => {
   if(event === 'SIGNED_IN' && session?.user && !currentUser) {
-    await initApp(session.user);
+    // Deferred: calling Supabase from inside this callback can deadlock the auth lock
+    setTimeout(()=>{ if(!currentUser) initApp(session.user); }, 0);
   }
   if(event === 'SIGNED_OUT' || (event === 'TOKEN_REFRESHED' && !session)) {
     // Session invalidated (manually, expired, or refresh failed) — reset to login screen
@@ -4050,7 +4067,9 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.7.5');
+  console.log('PostageSync initialized v2.7.6');
+  // Links like https://app.postagesync.com/#signup open the Create account tab
+  if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
   (async()=>{
     // Handle password reset redirect
