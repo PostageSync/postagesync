@@ -138,6 +138,18 @@ button{color:inherit!important}
 .tv-desc{font-size:12px;line-height:1.55;color:var(--text2);flex:1}
 .tv-foot{font-family:var(--mono);font-size:11px;color:var(--text3)}
 .tv-card.ready .tv-foot{color:var(--gold)}
+.cm-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.9rem 1rem;margin-bottom:.6rem;cursor:pointer}
+.cm-card:hover{background:var(--surface2)}
+.cm-card.pinned{border-color:var(--gold)}
+.cm-tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.5px;padding:1px 7px;border-radius:10px;border:1px solid var(--border);color:var(--text2);margin-right:.4rem}
+.cm-tag.announcements{border-color:var(--gold);color:var(--gold)}
+.cm-staff{display:inline-block;font-family:var(--mono);font-size:9px;padding:1px 6px;border-radius:3px;background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber);margin-left:.35rem;vertical-align:middle}
+.cm-title{font-size:14px;font-weight:600;color:var(--text);margin:.35rem 0 .2rem}
+.cm-prev{font-size:12px;color:var(--text2);line-height:1.5}
+.cm-meta{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:.45rem}
+.cm-body{font-size:13px;line-height:1.65;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.cm-reply{border-top:1px solid var(--border);padding:.85rem 0}
+.cm-reply:first-child{border-top:none}
 .tip-card{white-space:normal;margin:.25rem 0 .5rem;padding:.6rem .8rem;border-left:2px solid var(--gold);background:var(--surface);border-radius:var(--radius);font-size:12px;line-height:1.55;color:var(--text2);font-family:var(--sans)}
 .tip-card b{color:var(--text)}
 .help-link{font-size:11px;color:var(--gold);text-decoration:underline;cursor:pointer}
@@ -312,7 +324,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.8.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.9.1</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -380,7 +392,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.8.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.9.1</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -408,6 +420,9 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
         <span class="nav-icon">◎</span> Carrier scorecards
       </div>
       <div class="nav-section">Help</div>
+      <div class="nav-item" id="nav-community">
+        <span class="nav-icon">💬</span> Community <span class="nav-badge" id="nav-community-badge">0</span>
+      </div>
       <div class="nav-item" id="nav-training">
         <span class="nav-icon">▶</span> Training videos
       </div>
@@ -931,6 +946,24 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
       <p style="font-size:11px;color:var(--text3);margin-top:.75rem;font-family:var(--mono)">Cancel anytime · Your existing data is preserved when you upgrade</p>
     </div>
 
+    <!-- ── Community ── -->
+    <div id="page-community" class="page">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+        <div>
+          <div class="page-title">Community</div>
+          <div class="page-desc">Ask questions, share tips and suggest features. Only PostageSync subscribers can see this board.</div>
+        </div>
+        <button class="btn btn-accent" data-action="cm-new">+ New post</button>
+      </div>
+      <div id="cm-list-view">
+        <div class="notice notice-info">Please don't post customer names, addresses, carrier account numbers or screenshots that show personal details. For billing or account problems, email <b>info@postagesync.com</b> instead.</div>
+        <div id="cm-filter-bar" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem"></div>
+        <div id="cm-list"></div>
+        <div id="cm-more" style="text-align:center;margin-top:.75rem"></div>
+      </div>
+      <div id="cm-thread-view" style="display:none"></div>
+    </div>
+
     <!-- ── Training ── -->
     <div id="page-training" class="page">
       <div class="page-header">
@@ -1000,6 +1033,28 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="modal-foot">
       <button class="btn btn-outline" id="old-modal-close">Cancel</button>
       <button class="btn btn-accent" id="old-modal-save">Save & continue</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-cm-post" class="modal-overlay" style="display:none">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-head">
+      <span class="modal-title">New post</span>
+      <button class="modal-close" data-action="cm-close-new">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label" for="cm-new-cat">Category</label>
+      <select id="cm-new-cat" class="form-input" style="margin-bottom:.85rem"></select>
+      <label class="form-label" for="cm-new-title">Title</label>
+      <input id="cm-new-title" class="form-input" maxlength="150" placeholder="A short summary of your question or idea" style="margin-bottom:.85rem">
+      <label class="form-label" for="cm-new-body">Details</label>
+      <textarea id="cm-new-body" class="form-input" rows="7" maxlength="4000" placeholder="Share what you need help with, or what you have learned." style="resize:vertical;line-height:1.5"></textarea>
+      <div id="cm-new-msg" style="font-size:12px;color:var(--red);margin-top:.5rem;display:none"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-action="cm-close-new">Cancel</button>
+      <button class="btn btn-accent" id="cm-new-submit" data-action="cm-submit-post">Post</button>
     </div>
   </div>
 </div>
@@ -1203,6 +1258,7 @@ async function doSignout() {
 
   currentUser = null;
   userProfile = {};
+  cmPosts = []; cmIsAdmin = false; cmMyVotes = new Set(); cmLoaded = false;
   document.getElementById('app-shell').style.display='none';
   document.getElementById('ps-chat-bubble').style.display='none';
   const inactiveScreen = document.getElementById('inactive-screen');
@@ -1315,6 +1371,7 @@ async function initApp(user) {
   if(maps) maps.forEach(m => { columnMaps[m.carrier] = m.mapping; });
 
   await loadWatchlist();
+  cmInit().catch(e=>console.warn('Community unavailable:', e));
   await loadDashboard();
   await loadHistory();
   await loadDisputes();
@@ -1468,6 +1525,7 @@ function showPage(name) {
   if(name==='scorecards') renderScorecards();
   if(name==='watchlist') renderWatchlist();
   if(name==='training') renderTraining();
+  if(name==='community') cmOnShow();
 }
 
 // ══════════════════════════════════════════
@@ -2782,6 +2840,223 @@ function closeVideo(){
   document.getElementById('video-body').innerHTML = '';
 }
 
+
+// ══════════════════════════════════════════
+// COMMUNITY BOARD
+// ══════════════════════════════════════════
+const CM_CATS = { support:'Support Q&A', tips:'Tips & tricks', ideas:'Feature requests', announcements:'Announcements' };
+const CM_PAGE = 30;
+let cmPosts = [], cmFilter = 'all', cmIsAdmin = false, cmMyVotes = new Set(), cmHasMore = false, cmLoaded = false, cmOpenId = null, cmBusy = false;
+
+function cmSeenKey(){ return 'ps-cm-seen-' + (currentUser ? currentUser.id : ''); }
+function cmAgo(d){
+  const sec = Math.max(1, Math.round((Date.now() - new Date(d).getTime()) / 1000));
+  if(sec < 60) return 'just now';
+  if(sec < 3600) return Math.round(sec/60) + ' min ago';
+  if(sec < 86400) return Math.round(sec/3600) + ' hr ago';
+  if(sec < 86400*14) return Math.round(sec/86400) + ' days ago';
+  return fmtDate(d);
+}
+function cmText(s){ return escH(s); }   // posts are plain text only; white-space:pre-wrap keeps line breaks
+
+async function cmInit(){
+  if(!currentUser) return;
+  const nav = document.getElementById('nav-community');
+  try {
+    const { data: adm } = await sb.from('community_admins').select('user_id').eq('user_id', currentUser.id);
+    cmIsAdmin = !!(adm && adm.length);
+    const { data: votes } = await sb.from('community_votes').select('post_id');
+    cmMyVotes = new Set((votes||[]).map(v=>v.post_id));
+    cmFilter = 'all';
+    await cmLoadPosts(true);
+    cmLoaded = true;
+    if(nav) nav.style.display = '';
+    // First visit: start counting new activity from now, so existing posts don't show as unread
+    if(!localStorage.getItem(cmSeenKey())) localStorage.setItem(cmSeenKey(), new Date().toISOString());
+    cmUpdateBadge();
+  } catch(e) {
+    // Tables not created yet (or no access): hide the menu item rather than show a broken page
+    console.warn('Community not available:', e && e.message || e);
+    if(nav) nav.style.display = 'none';
+    cmLoaded = false;
+  }
+}
+
+async function cmLoadPosts(reset){
+  const from = reset ? 0 : cmPosts.length;
+  let q = sb.from('community_posts').select('*').order('pinned', {ascending:false}).order('last_activity_at', {ascending:false}).range(from, from + CM_PAGE - 1);
+  if(cmFilter !== 'all') q = q.eq('category', cmFilter);
+  const { data, error } = await q;
+  if(error) throw error;
+  cmPosts = reset ? (data||[]) : cmPosts.concat(data||[]);
+  cmHasMore = (data||[]).length === CM_PAGE;
+}
+
+function cmUpdateBadge(){
+  const badge = document.getElementById('nav-community-badge'); if(!badge) return;
+  const seen = localStorage.getItem(cmSeenKey());
+  let n = 0;
+  if(seen && cmFilter === 'all') n = cmPosts.filter(p => p.user_id !== currentUser.id && new Date(p.last_activity_at) > new Date(seen)).length;
+  badge.textContent = n > 9 ? '9+' : n;
+  badge.style.display = n ? 'inline-block' : 'none';
+}
+
+async function cmOnShow(){
+  if(!cmLoaded) { await cmInit(); }
+  else { try { await cmLoadPosts(true); } catch(e) { console.warn(e); } }
+  localStorage.setItem(cmSeenKey(), new Date().toISOString());
+  cmUpdateBadge();
+  cmShowList();
+  if(!cmLoaded) document.getElementById('cm-list').innerHTML = '<div class="notice notice-warn" style="margin-bottom:0">The community board is not available right now. Please try again later.</div>';
+}
+
+function cmShowList(){
+  cmOpenId = null;
+  document.getElementById('cm-thread-view').style.display = 'none';
+  document.getElementById('cm-list-view').style.display = '';
+  cmRenderList();
+}
+
+function cmRenderList(){
+  const bar = document.getElementById('cm-filter-bar');
+  const cats = [['all','All']].concat(Object.entries(CM_CATS));
+  bar.innerHTML = cats.map(([k,l])=>`<button class="filter-btn${cmFilter===k?' active':''}" data-action="cm-filter" data-cat="${escH(k)}">${escH(l)}</button>`).join('');
+  const el = document.getElementById('cm-list');
+  if(!cmPosts.length) {
+    el.innerHTML = `<div class="notice notice-info" style="margin-bottom:0">No posts here yet. Be the first: click <b>+ New post</b>.</div>`;
+  } else {
+    el.innerHTML = cmPosts.map(p=>{
+      const prev = p.body.length > 160 ? p.body.slice(0,160).trim() + '…' : p.body;
+      return `<div class="cm-card${p.pinned?' pinned':''}" data-action="cm-open" data-id="${escH(p.id)}">
+        <div><span class="cm-tag ${escH(p.category)}">${escH(CM_CATS[p.category]||p.category)}</span>${p.pinned?'<span class="cm-tag" style="border-color:var(--gold);color:var(--gold)">📌 Pinned</span>':''}${p.locked?'<span class="cm-tag">🔒 Locked</span>':''}</div>
+        <div class="cm-title">${cmText(p.title)}</div>
+        <div class="cm-prev">${cmText(prev)}</div>
+        <div class="cm-meta">${cmText(p.author_name)}${p.is_staff?'<span class="cm-staff">STAFF</span>':''} · ${cmAgo(p.created_at)} · 💬 ${p.reply_count} · 👍 ${p.helpful_count}</div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('cm-more').innerHTML = cmHasMore ? `<button class="btn btn-outline btn-sm" data-action="cm-more">Show more</button>` : '';
+}
+
+async function cmOpenThread(id){
+  cmOpenId = id;
+  const view = document.getElementById('cm-thread-view');
+  document.getElementById('cm-list-view').style.display = 'none';
+  view.style.display = '';
+  view.innerHTML = '<div style="font-size:12px;color:var(--text3)">Loading…</div>';
+  const [{ data: post, error: e1 }, { data: replies, error: e2 }] = await Promise.all([
+    sb.from('community_posts').select('*').eq('id', id).maybeSingle(),
+    sb.from('community_replies').select('*').eq('post_id', id).order('created_at', {ascending:true})
+  ]);
+  if(e1 || e2 || !post) { view.innerHTML = `<button class="btn btn-outline btn-sm" data-action="cm-back">← Back</button><div class="notice notice-warn" style="margin-top:1rem">This post is no longer available.</div>`; return; }
+  const mine = post.user_id === currentUser.id;
+  const voted = cmMyVotes.has(post.id);
+  const canReply = !post.locked || cmIsAdmin;
+  view.innerHTML = `
+    <button class="btn btn-outline btn-sm" data-action="cm-back" style="margin-bottom:1rem">← All posts</button>
+    <div class="section"><div class="section-body">
+      <div><span class="cm-tag ${escH(post.category)}">${escH(CM_CATS[post.category]||post.category)}</span>${post.pinned?'<span class="cm-tag" style="border-color:var(--gold);color:var(--gold)">📌 Pinned</span>':''}${post.locked?'<span class="cm-tag">🔒 Locked</span>':''}</div>
+      <div class="cm-title" style="font-size:17px">${cmText(post.title)}</div>
+      <div class="cm-meta" style="margin:.2rem 0 1rem">${cmText(post.author_name)}${post.is_staff?'<span class="cm-staff">STAFF</span>':''} · ${cmAgo(post.created_at)}${post.edited_at?' · edited':''}</div>
+      <div class="cm-body">${cmText(post.body)}</div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.1rem">
+        <button class="btn btn-sm ${voted?'btn-accent':'btn-outline'}" data-action="cm-vote" data-id="${escH(post.id)}">👍 Helpful · ${post.helpful_count}</button>
+        ${cmIsAdmin?`<button class="btn btn-outline btn-sm" data-action="cm-pin" data-id="${escH(post.id)}">${post.pinned?'Unpin':'📌 Pin'}</button><button class="btn btn-outline btn-sm" data-action="cm-lock" data-id="${escH(post.id)}">${post.locked?'Unlock':'🔒 Lock'}</button>`:''}
+        ${(mine||cmIsAdmin)?`<button class="btn btn-red btn-sm" data-action="cm-del-post" data-id="${escH(post.id)}">Delete</button>`:''}
+      </div>
+    </div></div>
+    <div class="section"><div class="section-head"><span class="section-title">${(replies||[]).length} ${(replies||[]).length===1?'reply':'replies'}</span></div>
+      <div class="section-body">
+        ${(replies||[]).map(r=>`<div class="cm-reply">
+          <div class="cm-meta" style="margin:0 0 .35rem">${cmText(r.author_name)}${r.is_staff?'<span class="cm-staff">STAFF</span>':''} · ${cmAgo(r.created_at)}${(r.user_id===currentUser.id||cmIsAdmin)?` · <a class="help-link" href="#" data-action="cm-del-reply" data-id="${escH(r.id)}">delete</a>`:''}</div>
+          <div class="cm-body">${cmText(r.body)}</div></div>`).join('') || '<div style="font-size:12px;color:var(--text3)">No replies yet.</div>'}
+        ${canReply ? `<div style="margin-top:1rem">
+          <textarea id="cm-reply-body" class="form-input" rows="4" maxlength="3000" placeholder="Write a reply…" style="resize:vertical;line-height:1.5"></textarea>
+          <div id="cm-reply-msg" style="font-size:12px;color:var(--red);margin-top:.4rem;display:none"></div>
+          <button class="btn btn-accent btn-sm" id="cm-reply-btn" data-action="cm-reply" data-id="${escH(post.id)}" style="margin-top:.6rem">Post reply</button>
+        </div>` : '<div class="notice notice-info" style="margin:1rem 0 0">This post is locked. New replies are turned off.</div>'}
+      </div></div>`;
+}
+
+function cmFail(msg){ alert(msg); }
+
+async function cmAction(action, t){
+  if(cmBusy) return;
+  const id = t.dataset.id;
+  try {
+    if(action === 'cm-filter') { cmFilter = t.dataset.cat; await cmLoadPosts(true); cmRenderList(); cmUpdateBadge(); return; }
+    if(action === 'cm-more')   { await cmLoadPosts(false); cmRenderList(); return; }
+    if(action === 'cm-open')   { await cmOpenThread(id); return; }
+    if(action === 'cm-back')   { await cmLoadPosts(true).catch(()=>{}); cmShowList(); return; }
+    if(action === 'cm-new') {
+      const sel = document.getElementById('cm-new-cat');
+      sel.innerHTML = Object.entries(CM_CATS).filter(([k])=>k!=='announcements' || cmIsAdmin).map(([k,l])=>`<option value="${k}">${escH(l)}</option>`).join('');
+      if(cmFilter !== 'all' && sel.querySelector(`option[value="${cmFilter}"]`)) sel.value = cmFilter;
+      document.getElementById('cm-new-title').value = ''; document.getElementById('cm-new-body').value = '';
+      document.getElementById('cm-new-msg').style.display = 'none';
+      document.getElementById('modal-cm-post').style.display = 'flex';
+      return;
+    }
+    if(action === 'cm-close-new') { document.getElementById('modal-cm-post').style.display = 'none'; return; }
+    if(action === 'cm-submit-post') {
+      const category = document.getElementById('cm-new-cat').value;
+      const title = document.getElementById('cm-new-title').value.trim();
+      const body = document.getElementById('cm-new-body').value.trim();
+      const msg = document.getElementById('cm-new-msg');
+      const bad = (m)=>{ msg.textContent = m; msg.style.display = 'block'; };
+      if(title.length < 3) return bad('Please add a title (at least 3 characters).');
+      if(!body) return bad('Please add some details.');
+      cmBusy = true; const btn = document.getElementById('cm-new-submit'); btn.disabled = true; btn.textContent = 'Posting…';
+      const { data, error } = await sb.from('community_posts').insert({ category, title, body }).select().single();
+      cmBusy = false; btn.disabled = false; btn.textContent = 'Post';
+      if(error) return bad('Could not post: ' + error.message);
+      document.getElementById('modal-cm-post').style.display = 'none';
+      cmFilter = 'all'; await cmLoadPosts(true).catch(()=>{});
+      await cmOpenThread(data.id);
+      return;
+    }
+    if(action === 'cm-reply') {
+      const ta = document.getElementById('cm-reply-body'); const body = ta.value.trim();
+      const msg = document.getElementById('cm-reply-msg');
+      if(!body) { msg.textContent = 'Please write a reply first.'; msg.style.display = 'block'; return; }
+      cmBusy = true; const btn = document.getElementById('cm-reply-btn'); btn.disabled = true; btn.textContent = 'Posting…';
+      const { error } = await sb.from('community_replies').insert({ post_id: id, body });
+      cmBusy = false;
+      if(error) { btn.disabled = false; btn.textContent = 'Post reply'; msg.textContent = 'Could not post: ' + error.message; msg.style.display = 'block'; return; }
+      await cmOpenThread(id); return;
+    }
+    if(action === 'cm-vote') {
+      cmBusy = true;
+      if(cmMyVotes.has(id)) { const { error } = await sb.from('community_votes').delete().eq('post_id', id); if(error) throw error; cmMyVotes.delete(id); }
+      else { const { error } = await sb.from('community_votes').insert({ post_id: id }); if(error) throw error; cmMyVotes.add(id); }
+      cmBusy = false; await cmOpenThread(id); return;
+    }
+    if(action === 'cm-pin' || action === 'cm-lock') {
+      const p = cmPosts.find(x=>x.id===id) || (await sb.from('community_posts').select('*').eq('id', id).single()).data;
+      const patch = action === 'cm-pin' ? { pinned: !p.pinned } : { locked: !p.locked };
+      cmBusy = true; const { error } = await sb.from('community_posts').update(patch).eq('id', id); cmBusy = false;
+      if(error) throw error;
+      await cmLoadPosts(true).catch(()=>{}); await cmOpenThread(id); return;
+    }
+    if(action === 'cm-del-post') {
+      if(!confirm('Delete this post and all of its replies?')) return;
+      cmBusy = true; const { error } = await sb.from('community_posts').delete().eq('id', id); cmBusy = false;
+      if(error) throw error;
+      await cmLoadPosts(true).catch(()=>{}); cmShowList(); return;
+    }
+    if(action === 'cm-del-reply') {
+      if(!confirm('Delete this reply?')) return;
+      cmBusy = true; const { error } = await sb.from('community_replies').delete().eq('id', id); cmBusy = false;
+      if(error) throw error;
+      await cmOpenThread(cmOpenId); return;
+    }
+  } catch(e) {
+    cmBusy = false;
+    console.error('Community error:', e);
+    cmFail('Something went wrong: ' + (e && e.message ? e.message : e));
+  }
+}
+
 function openExportHelp(which){
   const h = EXPORT_HELP[which] || EXPORT_HELP.pm;
   setText('help-title', h.title);
@@ -3713,7 +3988,8 @@ async function loadAndRenderScorecards() {
 async function saveSettings() {
   if(!currentUser) return;
   const name = document.getElementById('settings-bizname').value.trim();
-  await sb.from('profiles').upsert({ id:currentUser.id, biz_name:name }, { onConflict:'id' });
+  const { error: saveErr } = await sb.from('profiles').update({ biz_name:name }).eq('id', currentUser.id);
+  if(saveErr) { console.error('Save settings failed:', saveErr); alert('Could not save: ' + saveErr.message); return; }
   userProfile.biz_name = name;
   document.getElementById('sb-bizname').textContent = name||currentUser.email;
   document.getElementById('settings-msg').style.display='block';
@@ -3855,7 +4131,7 @@ function bindEvents() {
   if(resetEmail) resetEmail.addEventListener('keydown', e=>{ if(e.key==='Enter') doPasswordReset(); });
 
   // Nav
-  ['dashboard','reconcile','history','disputes','watchlist','scorecards','training','upgrade','settings'].forEach(page=>{
+  ['dashboard','reconcile','history','disputes','watchlist','scorecards','training','community','upgrade','settings'].forEach(page=>{
     const el = document.getElementById('nav-'+page);
     if(el) el.addEventListener('click', ()=>showPage(page));
   });
@@ -3965,6 +4241,7 @@ function bindEvents() {
     if(action === 'export-help') { e.preventDefault(); openExportHelp(t.dataset.which); return; }
     if(action === 'play-video') { playVideo(+t.dataset.idx); return; }
     if(action === 'close-video') { closeVideo(); return; }
+    if(action && action.startsWith('cm-')) { e.preventDefault(); cmAction(action, t); return; }
     if(action === 'close-help') { document.getElementById('modal-help').style.display = 'none'; return; }
     if(action === 'wl-close') { wlUpdate(t.dataset.id, 'closed'); return; }
     if(action === 'wl-reopen') { wlUpdate(t.dataset.id, 'watching'); return; }
@@ -4094,7 +4371,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.8.1');
+  console.log('PostageSync initialized v2.9.1');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
@@ -4189,6 +4466,7 @@ Key facts about PostageSync:
 - Basic plan: 1 carrier per run, 10 saved runs. Pro plan: multiple carriers per run, unlimited history, dispute letters and tracker, scorecards, the tracking-number watchlist, and adjustment tips
 - Click any summary card on the results page to filter the table; use the search box to find a tracking number
 - Adjustment rows have a Tips button (Pro) explaining why the charge probably happened and how to avoid it
+- Community page: subscribers can post questions, tips and feature requests and reply to each other; announcements come from PostageSync staff
 - Watchlist page (Pro plan only): users add tracking numbers (for example a return label made for an envelope) and are alerted when one appears on a carrier bill
 - The dashboard shows: days since last reconciliation, outstanding disputes total, most flagged carrier, total runs, avg match rate, overcharges found, credits recovered, open disputes, total adjustments
 - Dispute letters are generated automatically with neutral language — users can add optional notes before generating
