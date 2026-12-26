@@ -142,6 +142,29 @@ button{color:inherit!important}
 .tv-card.ready .tv-foot{color:var(--gold)}
 .cm-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.9rem 1rem;margin-bottom:.6rem;cursor:pointer}
 .cm-card:hover{background:var(--surface2)}
+.ev-cal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.9rem 1rem;margin-bottom:1.25rem}
+.ev-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.ev-cal-title{font-family:var(--serif);font-size:22px;font-weight:600}
+.ev-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.ev-dow{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:center;padding:2px 0 4px}
+.ev-day{min-height:62px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 5px;font-size:11px;color:var(--text3);overflow:hidden}
+.ev-day.out{opacity:.35}
+.ev-day.today{border-color:var(--accent);color:var(--accent)}
+.ev-chip{display:block;margin-top:3px;font-size:10px;line-height:1.25;padding:2px 4px;border-radius:4px;background:var(--accent-dim);color:var(--accent);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent}
+.ev-chip:hover{border-color:var(--accent)}
+.ev-card{display:flex;gap:1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem;margin-bottom:.7rem}
+.ev-card.flash{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim)}
+.ev-date{flex-shrink:0;width:58px;text-align:center;border:1px solid var(--border2);border-radius:var(--radius);padding:.4rem 0;background:var(--surface2)}
+.ev-date b{display:block;font-family:var(--serif);font-size:26px;line-height:1;color:var(--accent)}
+.ev-date span{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3)}
+.ev-body{flex:1;min-width:0}
+.ev-title{font-size:15px;font-weight:600;margin-bottom:.15rem}
+.ev-when{font-family:var(--mono);font-size:12px;color:var(--text2);margin-bottom:.4rem}
+.ev-desc{font-size:13px;color:var(--text2);white-space:pre-wrap;margin-bottom:.6rem}
+.ev-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.ev-badge{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:1px 7px;border-radius:10px;border:1px solid var(--accent);color:var(--accent);margin-left:.4rem;vertical-align:middle}
+.ev-badge.live{border-color:var(--green);color:var(--green)}
+a.btn{text-decoration:none}
 .cm-card.pinned{border-color:var(--gold)}
 .cm-tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.5px;padding:1px 7px;border-radius:10px;border:1px solid var(--border);color:var(--text2);margin-right:.4rem}
 .cm-tag.announcements{border-color:var(--gold);color:var(--gold)}
@@ -337,7 +360,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.13.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.14.1</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -405,7 +428,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.13.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.14.1</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -435,6 +458,9 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
       <div class="nav-section">Help</div>
       <div class="nav-item" id="nav-community">
         <span class="nav-icon">💬</span> Community <span class="nav-badge" id="nav-community-badge">0</span>
+      </div>
+      <div class="nav-item" id="nav-events">
+        <span class="nav-icon">📅</span> Events
       </div>
       <div class="nav-item" id="nav-training">
         <span class="nav-icon">▶</span> Training videos
@@ -916,6 +942,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
             <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>All 4 carriers per run</div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>Carrier scorecards</div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>Tracking-number watchlist</div>
+            <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>Monthly live Q&amp;A call + recordings</div>
             <div style="font-size:12px;color:var(--text3);display:flex;gap:8px"><span>✕</span>Unlimited history</div>
           </div>
         </div>
@@ -932,6 +959,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>Column mapping saved</div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>CSV & PDF export</div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>Unlimited history</strong></div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>Monthly live Q&amp;A call + recordings</strong></div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>One-click dispute letters</strong></div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>Dispute tracker</strong></div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>Carrier scorecards</strong></div>
@@ -977,6 +1005,21 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
       <div id="cm-thread-view" style="display:none"></div>
     </div>
 
+    <!-- ── Events ── -->
+    <div id="page-events" class="page">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+        <div>
+          <div class="page-title">Events</div>
+          <div class="page-desc">Live calls and workshops with the PostageSync team. Pro members get the monthly live Q&amp;A, and every call is recorded.</div>
+        </div>
+        <button class="btn btn-accent" id="ev-new-btn" data-action="ev-new" style="display:none">+ New event</button>
+      </div>
+      <div id="ev-msg" class="notice notice-info" style="display:none"></div>
+      <div id="ev-cal"></div>
+      <div id="ev-upcoming"></div>
+      <div id="ev-past"></div>
+    </div>
+
     <!-- ── Training ── -->
     <div id="page-training" class="page">
       <div class="page-header">
@@ -1019,7 +1062,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
         <div class="section-body">
           <p style="font-size:12px;color:var(--text2);margin-bottom:.85rem">Choose which Community emails you receive. Each email links straight to the conversation.</p>
           <label style="display:flex;gap:.6rem;align-items:flex-start;font-size:13px;margin-bottom:.6rem;cursor:pointer"><input type="checkbox" id="cm-pref-replies" data-action="cm-pref" style="margin-top:3px"> <span>Email me when someone replies to a post I wrote or joined</span></label>
-          <label style="display:flex;gap:.6rem;align-items:flex-start;font-size:13px;margin-bottom:.6rem;cursor:pointer"><input type="checkbox" id="cm-pref-announcements" data-action="cm-pref" style="margin-top:3px"> <span>Email me PostageSync announcements</span></label>
+          <label style="display:flex;gap:.6rem;align-items:flex-start;font-size:13px;margin-bottom:.6rem;cursor:pointer"><input type="checkbox" id="cm-pref-announcements" data-action="cm-pref" style="margin-top:3px"> <span>Email me announcements and event invites</span></label>
           <label id="cm-pref-newposts-row" style="display:none;gap:.6rem;align-items:flex-start;font-size:13px;margin-bottom:.6rem;cursor:pointer"><input type="checkbox" id="cm-pref-newposts" data-action="cm-pref" style="margin-top:3px"> <span>Staff: email me when a member starts a new post</span></label>
           <div id="cm-pref-msg" style="font-size:12px;color:var(--green);margin-top:.4rem;display:none">Saved ✓</div>
         </div>
@@ -1058,6 +1101,35 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
       <button class="btn btn-outline" id="old-modal-close">Cancel</button>
       <button class="btn btn-accent" id="old-modal-save">Save & continue</button>
     </div>
+  </div>
+</div>
+
+<div id="modal-event" class="modal-overlay" style="display:none">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head"><span class="modal-title" id="ev-modal-title">New event</span><button class="modal-close" data-action="ev-close">✕</button></div>
+    <div class="modal-body">
+      <div style="margin-bottom:.7rem"><a href="#" data-action="ev-template" style="font-size:12px;color:var(--accent)">Fill in the monthly live call (first Thursday, 11:00 am)</a></div>
+      <label class="form-label">Title</label>
+      <input class="form-input" id="ev-f-title" maxlength="120" placeholder="Monthly Live Q&A">
+      <label class="form-label" style="margin-top:.7rem">Details (optional)</label>
+      <textarea class="form-input" id="ev-f-desc" rows="3" maxlength="2000" placeholder="What will we cover? What should people bring?"></textarea>
+      <div style="display:flex;gap:.6rem;margin-top:.7rem">
+        <div style="flex:1"><label class="form-label">Date</label><input class="form-input" type="date" id="ev-f-date"></div>
+        <div style="flex:1"><label class="form-label">Start time</label><input class="form-input" type="time" id="ev-f-time" value="11:00"></div>
+        <div style="flex:1"><label class="form-label">Length</label><select class="form-input" id="ev-f-dur"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin:.3rem 0 .7rem">Times use your computer's time zone. Members see them in theirs.</div>
+      <label class="form-label">Who can join</label>
+      <select class="form-input" id="ev-f-aud"><option value="pro">Pro members only</option><option value="all">All subscribers</option></select>
+      <label class="form-label" style="margin-top:.7rem">Google Meet link</label>
+      <input class="form-input" id="ev-f-meet" maxlength="500" placeholder="https://meet.google.com/abc-defg-hij">
+      <div style="font-size:11px;color:var(--text3);margin-top:.25rem">Create the meeting in Google Calendar or Meet, then paste its link here.</div>
+      <label class="form-label" style="margin-top:.7rem">Recording link (add after the call)</label>
+      <input class="form-input" id="ev-f-rec" maxlength="500" placeholder="https://...">
+      <label id="ev-f-notify-row" style="display:flex;gap:.6rem;align-items:center;font-size:13px;margin-top:.9rem;cursor:pointer"><input type="checkbox" id="ev-f-notify" checked> <span>Email eligible members about this event now</span></label>
+      <div id="ev-f-err" style="display:none;color:var(--red);font-size:12px;margin-top:.6rem"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" data-action="ev-close">Cancel</button><button class="btn btn-accent" id="ev-f-save" data-action="ev-save">Save event</button></div>
   </div>
 </div>
 
@@ -1295,6 +1367,7 @@ async function doSignout() {
 
   currentUser = null;
   userProfile = {};
+  evLoaded = false; evList = []; evLinks = {}; evIsAdmin = false;
   cmPosts = []; cmIsAdmin = false; cmMyVotes = new Set(); cmMyReplyVotes = new Set(); cmReplyLikes = false; cmLoaded = false;
   document.getElementById('app-shell').style.display='none';
   document.getElementById('ps-chat-bubble').style.display='none';
@@ -1563,6 +1636,7 @@ function showPage(name) {
   if(name==='watchlist') renderWatchlist();
   if(name==='training') renderTraining();
   if(name==='community') cmOnShow();
+  if(name==='events') evOnShow();
 }
 
 // ══════════════════════════════════════════
@@ -3087,6 +3161,7 @@ async function cmSavePrefs(){
 
 // Links from emails look like https://app.postagesync.com/#community/<post id>
 function cmDeepLink(){
+  if((window.location.hash||'') === '#events'){ try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch(e) {} showPage('events'); return; }
   const m = /^#community(?:\/([0-9a-f-]{36}))?$/i.exec(window.location.hash || '');
   if(!m) return;
   cmDeepId = m[1] || null;
@@ -3391,6 +3466,207 @@ async function cmAction(action, t){
     cmBusy = false;
     console.error('Community error:', e);
     alert('Something went wrong: ' + (e && e.message ? e.message : e));
+  }
+}
+
+// ══════════════════════════════════════════
+// EVENTS (live calls + calendar)
+// ══════════════════════════════════════════
+let evList = [], evLinks = {}, evIsAdmin = false, evLoaded = false, evMonth = null, evEditId = null, evConfirm = {}, evBusy = false;
+const EV_DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const evSafeUrl = u => (typeof u === 'string' && /^https:\/\//i.test(u)) ? u : '';
+const evEsc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const evEnd = e => new Date(new Date(e.starts_at).getTime() + (e.duration_min||60)*60000);
+function evCanSee(e){ return evIsAdmin || e.audience === 'all' || window.userPlan === 'pro'; }
+function evWhen(e){
+  const d = new Date(e.starts_at);
+  const day = d.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+  const tm = d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit', timeZoneName:'short'});
+  return day + ' · ' + tm + ' · ' + (e.duration_min||60) + ' min';
+}
+function evGcalUrl(e){
+  const st = x => x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const meet = evSafeUrl((evLinks[e.id]||{}).meet_url);
+  const q = new URLSearchParams({action:'TEMPLATE', text:e.title, dates: st(new Date(e.starts_at))+'/'+st(evEnd(e)), details:(e.description||'')+(meet?'\nJoin: '+meet:''), location: meet || 'PostageSync'});
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+function evDownloadIcs(e){
+  const st = x => x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const meet = evSafeUrl((evLinks[e.id]||{}).meet_url);
+  const esc = t => String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PostageSync//Events//EN','BEGIN:VEVENT','UID:'+e.id+'@postagesync.com','DTSTAMP:'+st(new Date()),'DTSTART:'+st(new Date(e.starts_at)),'DTEND:'+st(evEnd(e)),'SUMMARY:'+esc(e.title),'DESCRIPTION:'+esc((e.description||'')+(meet?'\nJoin: '+meet:'')),'LOCATION:'+esc(meet||'PostageSync'),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'})); a.download = 'postagesync-event.ics';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function evInit(){
+  if(!currentUser) return;
+  try {
+    const { data: adm } = await sb.from('community_admins').select('user_id').eq('user_id', currentUser.id);
+    evIsAdmin = !!(adm && adm.length);
+    const { data, error } = await sb.from('community_events').select('*').order('starts_at', {ascending:true});
+    if(error) throw error;
+    evList = data || [];
+    evLinks = {};
+    const { data: links } = await sb.from('community_event_links').select('*');
+    (links||[]).forEach(l => { evLinks[l.event_id] = l; });
+    evLoaded = true;
+  } catch(e) { console.warn('Events unavailable:', e); evLoaded = false; }
+}
+async function evOnShow(){
+  await evInit();
+  const btn = document.getElementById('ev-new-btn'); if(btn) btn.style.display = evIsAdmin ? '' : 'none';
+  if(!evLoaded){
+    document.getElementById('ev-cal').innerHTML = '<div class="notice notice-warn">Events are not available right now. Please try again later.</div>';
+    document.getElementById('ev-upcoming').innerHTML = ''; document.getElementById('ev-past').innerHTML = ''; return;
+  }
+  if(!evMonth){ const n = new Date(); evMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
+  evRender();
+}
+function evCard(e, past){
+  const d = new Date(e.starts_at), now = Date.now();
+  const live = now >= d.getTime() - 10*60000 && now <= evEnd(e).getTime();
+  const links = evLinks[e.id] || {};
+  const meet = evSafeUrl(links.meet_url), rec = evSafeUrl(links.recording_url);
+  const canSee = evCanSee(e);
+  let actions = '';
+  if(!past){
+    if(canSee && meet) actions += `<a class="btn btn-accent" href="${evEsc(meet)}" target="_blank" rel="noopener noreferrer">${live?'Join now':'Join with Google Meet'}</a>`;
+    else if(!canSee) actions += `<span style="font-size:12px;color:var(--text3)">🔒 Pro members only</span><button class="btn btn-outline btn-sm" data-action="ev-upgrade">Upgrade to Pro</button>`;
+    else actions += `<span style="font-size:12px;color:var(--text3)">Link coming soon</span>`;
+    actions += `<a class="btn btn-outline btn-sm" href="${evEsc(evGcalUrl(e))}" target="_blank" rel="noopener noreferrer">Add to Google Calendar</a><button class="btn btn-outline btn-sm" data-action="ev-ics" data-id="${e.id}">Download .ics</button>`;
+  } else {
+    if(canSee && rec) actions += `<a class="btn btn-accent btn-sm" href="${evEsc(rec)}" target="_blank" rel="noopener noreferrer">▶ Watch the recording</a>`;
+    else if(!canSee) actions += `<span style="font-size:12px;color:var(--text3)">🔒 Recording for Pro members</span>`;
+    else actions += `<span style="font-size:12px;color:var(--text3)">Recording not posted yet</span>`;
+  }
+  if(evIsAdmin){
+    actions += `<button class="btn btn-outline btn-sm" data-action="ev-edit" data-id="${e.id}">Edit</button>`;
+    if(!past) actions += `<button class="btn btn-outline btn-sm" data-action="ev-remind" data-id="${e.id}">${evConfirm['r'+e.id]?'Click again to email a reminder':'Email reminder'}</button>`;
+    actions += `<button class="btn btn-red btn-sm" data-action="ev-delete" data-id="${e.id}">${evConfirm['d'+e.id]?'Click again to delete':'Delete'}</button>`;
+  }
+  return `<div class="ev-card" id="ev-card-${e.id}">
+    <div class="ev-date"><span>${d.toLocaleDateString(undefined,{month:'short'})}</span><b>${d.getDate()}</b></div>
+    <div class="ev-body">
+      <div class="ev-title">${evEsc(e.title)}${e.audience==='pro'?'<span class="ev-badge">PRO</span>':''}${live?'<span class="ev-badge live">LIVE</span>':''}</div>
+      <div class="ev-when">${evEsc(evWhen(e))}</div>
+      ${e.description?`<div class="ev-desc">${evEsc(e.description)}</div>`:''}
+      <div class="ev-actions">${actions}</div>
+    </div></div>`;
+}
+function evRender(){
+  const now = Date.now();
+  const y = evMonth.getFullYear(), m = evMonth.getMonth();
+  const first = new Date(y, m, 1), startDow = first.getDay(), days = new Date(y, m+1, 0).getDate();
+  const today = new Date(); let cells = '';
+  EV_DOW.forEach(d => cells += `<div class="ev-dow">${d}</div>`);
+  for(let i=0;i<startDow;i++) cells += '<div class="ev-day out"></div>';
+  for(let day=1; day<=days; day++){
+    const isToday = today.getFullYear()===y && today.getMonth()===m && today.getDate()===day;
+    const evs = evList.filter(e => { const d = new Date(e.starts_at); return d.getFullYear()===y && d.getMonth()===m && d.getDate()===day; });
+    cells += `<div class="ev-day${isToday?' today':''}">${day}${evs.map(e=>`<span class="ev-chip" data-action="ev-jump" data-id="${e.id}" title="${evEsc(e.title)}">${new Date(e.starts_at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})} ${evEsc(e.title)}</span>`).join('')}</div>`;
+  }
+  const trail = (7 - ((startDow + days) % 7)) % 7; for(let i=0;i<trail;i++) cells += '<div class="ev-day out"></div>';
+  document.getElementById('ev-cal').innerHTML = `<div class="ev-cal"><div class="ev-cal-head"><button class="btn btn-outline btn-sm" data-action="ev-prev">←</button><div class="ev-cal-title">${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</div><button class="btn btn-outline btn-sm" data-action="ev-next">→</button></div><div class="ev-grid">${cells}</div></div>`;
+  const upcoming = evList.filter(e => evEnd(e).getTime() >= now).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+  const past = evList.filter(e => evEnd(e).getTime() < now).sort((a,b)=>new Date(b.starts_at)-new Date(a.starts_at)).slice(0,12);
+  document.getElementById('ev-upcoming').innerHTML = `<div class="section-title" style="margin:.25rem 0 .6rem">Upcoming</div>` + (upcoming.length ? upcoming.map(e=>evCard(e,false)).join('') : '<div style="font-size:13px;color:var(--text3);margin-bottom:1rem">No events are scheduled yet. Check back soon.</div>');
+  document.getElementById('ev-past').innerHTML = past.length ? `<div class="section-title" style="margin:1.25rem 0 .6rem">Past events and recordings</div>` + past.map(e=>evCard(e,true)).join('') : '';
+}
+function evShowMsg(t, warn){ const m = document.getElementById('ev-msg'); if(!m) return; m.className = 'notice ' + (warn?'notice-warn':'notice-info'); m.textContent = t; m.style.display = 'block'; clearTimeout(evShowMsg._t); evShowMsg._t = setTimeout(()=>{ m.style.display='none'; }, 9000); }
+function evFirstThursday(from){
+  for(let k=0;k<3;k++){ const d = new Date(from.getFullYear(), from.getMonth()+k, 1); while(d.getDay()!==4) d.setDate(d.getDate()+1); d.setHours(11,0,0,0); if(d.getTime() > Date.now()) return d; }
+  return new Date();
+}
+const evPad = n => String(n).padStart(2,'0');
+const evDateVal = d => d.getFullYear()+'-'+evPad(d.getMonth()+1)+'-'+evPad(d.getDate());
+function evOpenModal(id){
+  evEditId = id || null;
+  const e = id ? evList.find(x=>x.id===id) : null, l = id ? (evLinks[id]||{}) : {};
+  document.getElementById('ev-modal-title').textContent = e ? 'Edit event' : 'New event';
+  document.getElementById('ev-f-title').value = e ? e.title : '';
+  document.getElementById('ev-f-desc').value = e ? (e.description||'') : '';
+  const d = e ? new Date(e.starts_at) : null;
+  document.getElementById('ev-f-date').value = d ? evDateVal(d) : '';
+  document.getElementById('ev-f-time').value = d ? evPad(d.getHours())+':'+evPad(d.getMinutes()) : '11:00';
+  document.getElementById('ev-f-dur').value = String(e ? e.duration_min : 60);
+  document.getElementById('ev-f-aud').value = e ? e.audience : 'pro';
+  document.getElementById('ev-f-meet').value = l.meet_url || '';
+  document.getElementById('ev-f-rec').value = l.recording_url || '';
+  const nr = document.getElementById('ev-f-notify-row'); nr.style.display = e ? 'none' : 'flex'; document.getElementById('ev-f-notify').checked = true;
+  const er = document.getElementById('ev-f-err'); er.style.display = 'none';
+  document.getElementById('modal-event').style.display = 'flex';
+}
+async function evSave(){
+  const err = document.getElementById('ev-f-err'); const fail = t => { err.textContent = t; err.style.display = 'block'; };
+  err.style.display = 'none';
+  const title = document.getElementById('ev-f-title').value.trim(), desc = document.getElementById('ev-f-desc').value.trim();
+  const date = document.getElementById('ev-f-date').value, time = document.getElementById('ev-f-time').value;
+  const meet = document.getElementById('ev-f-meet').value.trim(), rec = document.getElementById('ev-f-rec').value.trim();
+  if(title.length < 3) return fail('Please enter a title (at least 3 characters).');
+  if(!date || !time) return fail('Please choose a date and start time.');
+  const start = new Date(date + 'T' + time); if(isNaN(start)) return fail('That date or time is not valid.');
+  if(meet && !/^https:\/\//i.test(meet)) return fail('The Google Meet link must start with https://');
+  if(rec && !/^https:\/\//i.test(rec)) return fail('The recording link must start with https://');
+  const row = { title, description: desc || null, starts_at: start.toISOString(), duration_min: +document.getElementById('ev-f-dur').value, audience: document.getElementById('ev-f-aud').value };
+  const btn = document.getElementById('ev-f-save'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    let id = evEditId, isNew = !evEditId;
+    if(isNew){ const { data, error } = await sb.from('community_events').insert(row).select().single(); if(error) throw error; id = data.id; }
+    else { const { error } = await sb.from('community_events').update(row).eq('id', id); if(error) throw error; }
+    if(meet || rec || !isNew){
+      const { error } = await sb.from('community_event_links').upsert({ event_id:id, meet_url: meet || null, recording_url: rec || null });
+      if(error) throw error;
+    }
+    document.getElementById('modal-event').style.display = 'none';
+    await evInit(); evMonth = new Date(start.getFullYear(), start.getMonth(), 1); evRender();
+    if(isNew && document.getElementById('ev-f-notify').checked){
+      evShowMsg('Event saved. Sending emails…');
+      const r = await evNotify('new', id);
+      evShowMsg(r.ok ? ('Event saved. Emailed ' + (r.sent||0) + ' member' + (r.sent===1?'':'s') + '.') : 'Event saved, but the emails could not be sent. You can use "Email reminder" to try again.', !r.ok);
+    } else evShowMsg('Event saved.');
+  } catch(e) { console.warn(e); fail('Could not save the event: ' + (e.message || 'please try again')); }
+  finally { btn.disabled = false; btn.textContent = 'Save event'; }
+}
+async function evNotify(type, id){
+  try {
+    if(!sb.functions || !sb.functions.invoke) return {ok:false};
+    const { data, error } = await sb.functions.invoke('event-notify', { body:{ type, id } });
+    if(error) { console.warn('event-notify:', error.message || error); return {ok:false}; }
+    return { ok:true, sent: data && data.sent };
+  } catch(e) { console.warn('event-notify:', e); return {ok:false}; }
+}
+async function evAction(action, t){
+  const id = t.dataset.id;
+  if(action === 'ev-new'){ evOpenModal(null); return; }
+  if(action === 'ev-close'){ document.getElementById('modal-event').style.display = 'none'; return; }
+  if(action === 'ev-template'){
+    evOpenModal(null); const d = evFirstThursday(new Date());
+    document.getElementById('ev-f-title').value = 'Monthly Live Q&A';
+    document.getElementById('ev-f-desc').value = 'Our monthly live call with the PostageSync team. Bring your invoices, disputes and questions.';
+    document.getElementById('ev-f-date').value = evDateVal(d); document.getElementById('ev-f-time').value = '11:00';
+    document.getElementById('ev-f-dur').value = '60'; document.getElementById('ev-f-aud').value = 'pro'; return;
+  }
+  if(action === 'ev-save'){ await evSave(); return; }
+  if(action === 'ev-upgrade'){ showPage('upgrade'); return; }
+  if(action === 'ev-prev'){ evMonth = new Date(evMonth.getFullYear(), evMonth.getMonth()-1, 1); evRender(); return; }
+  if(action === 'ev-next'){ evMonth = new Date(evMonth.getFullYear(), evMonth.getMonth()+1, 1); evRender(); return; }
+  if(action === 'ev-jump'){ const el = document.getElementById('ev-card-'+id); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1800); } return; }
+  if(action === 'ev-ics'){ const e = evList.find(x=>x.id===id); if(e) evDownloadIcs(e); return; }
+  if(action === 'ev-edit'){ evOpenModal(id); return; }
+  if(evBusy) return;
+  if(action === 'ev-delete'){
+    if(!evConfirm['d'+id]){ evConfirm['d'+id] = true; evRender(); setTimeout(()=>{ if(evConfirm['d'+id]){ delete evConfirm['d'+id]; evRender(); } }, 5000); return; }
+    delete evConfirm['d'+id]; evBusy = true;
+    try { const { error } = await sb.from('community_events').delete().eq('id', id); if(error) throw error; await evInit(); evRender(); evShowMsg('Event deleted.'); }
+    catch(e){ console.warn(e); evShowMsg('Could not delete the event.', true); } finally { evBusy = false; }
+    return;
+  }
+  if(action === 'ev-remind'){
+    if(!evConfirm['r'+id]){ evConfirm['r'+id] = true; evRender(); setTimeout(()=>{ if(evConfirm['r'+id]){ delete evConfirm['r'+id]; evRender(); } }, 5000); return; }
+    delete evConfirm['r'+id]; evBusy = true; evRender(); evShowMsg('Sending reminder…');
+    const r = await evNotify('reminder', id); evBusy = false;
+    evShowMsg(r.ok ? ('Reminder sent to ' + (r.sent||0) + ' member' + (r.sent===1?'':'s') + '.') : 'The reminder could not be sent.', !r.ok);
+    return;
   }
 }
 
@@ -4468,7 +4744,7 @@ function bindEvents() {
   if(resetEmail) resetEmail.addEventListener('keydown', e=>{ if(e.key==='Enter') doPasswordReset(); });
 
   // Nav
-  ['dashboard','reconcile','history','disputes','watchlist','scorecards','training','community','upgrade','settings'].forEach(page=>{
+  ['dashboard','reconcile','history','disputes','watchlist','scorecards','training','community','events','upgrade','settings'].forEach(page=>{
     const el = document.getElementById('nav-'+page);
     if(el) el.addEventListener('click', ()=>showPage(page));
   });
@@ -4579,6 +4855,7 @@ function bindEvents() {
     if(action === 'play-video') { playVideo(+t.dataset.idx); return; }
     if(action === 'close-video') { closeVideo(); return; }
     if(action && action.startsWith('cm-')) { if(action !== 'cm-pref') e.preventDefault(); cmAction(action, t); return; }
+    if(action && action.startsWith('ev-')) { e.preventDefault(); evAction(action, t); return; }
     if(action === 'close-help') { document.getElementById('modal-help').style.display = 'none'; return; }
     if(action === 'wl-close') { wlUpdate(t.dataset.id, 'closed'); return; }
     if(action === 'wl-reopen') { wlUpdate(t.dataset.id, 'watching'); return; }
@@ -4708,7 +4985,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.13.1');
+  console.log('PostageSync initialized v2.14.1');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
