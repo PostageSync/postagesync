@@ -150,6 +150,7 @@ button{color:inherit!important}
 .cm-body{font-size:13px;line-height:1.65;color:var(--text);white-space:pre-wrap;word-break:break-word}
 .cm-reply{border-top:1px solid var(--border);padding:.85rem 0}
 .cm-reply:first-child{border-top:none}
+.cm-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
 .cm-body a{color:var(--gold);text-decoration:underline;word-break:break-all}
 .cm-imgs{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem}
 .cm-imgs img{width:150px;height:110px;object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:zoom-in;background:var(--surface2)}
@@ -334,7 +335,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.11.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.12.1</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -402,7 +403,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.11.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.12.1</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1292,7 +1293,7 @@ async function doSignout() {
 
   currentUser = null;
   userProfile = {};
-  cmPosts = []; cmIsAdmin = false; cmMyVotes = new Set(); cmLoaded = false;
+  cmPosts = []; cmIsAdmin = false; cmMyVotes = new Set(); cmMyReplyVotes = new Set(); cmReplyLikes = false; cmLoaded = false;
   document.getElementById('app-shell').style.display='none';
   document.getElementById('ps-chat-bubble').style.display='none';
   const inactiveScreen = document.getElementById('inactive-screen');
@@ -2883,6 +2884,7 @@ const CM_PAGE = 30;
 const CM_MAX_IMAGES = 4;
 let cmPosts = [], cmFilter = 'all', cmIsAdmin = false, cmMyVotes = new Set(), cmHasMore = false, cmLoaded = false, cmOpenId = null, cmBusy = false;
 let cmEditing = null;                 // { type:'post'|'reply', id }
+let cmMyReplyVotes = new Set(), cmReplyLikes = false, cmFocusReply = false;
 let cmPending = { new: [], reply: [] };   // images picked but not yet posted
 let cmPrefs = { email_replies:true, email_announcements:true, email_new_posts:true };
 let cmDeepId = null;
@@ -3038,6 +3040,12 @@ async function cmInit(){
     cmIsAdmin = !!(adm && adm.length);
     const { data: votes } = await sb.from('community_votes').select('post_id');
     cmMyVotes = new Set((votes||[]).map(v=>v.post_id));
+    // Likes on replies need the 3rd SQL script; if it has not been run, the buttons are simply left out
+    try {
+      const { data: rv, error: rve } = await sb.from('community_reply_votes').select('reply_id');
+      if(rve) throw rve;
+      cmMyReplyVotes = new Set((rv||[]).map(v=>v.reply_id)); cmReplyLikes = true;
+    } catch(e) { cmReplyLikes = false; }
     cmFilter = 'all';
     await cmLoadPosts(true);
     cmLoaded = true;
@@ -3135,7 +3143,11 @@ function cmRenderList(){
         <div><span class="cm-tag ${escH(p.category)}">${escH(CM_CATS[p.category]||p.category)}</span>${p.pinned?'<span class="cm-tag" style="border-color:var(--gold);color:var(--gold)">📌 Pinned</span>':''}${p.locked?'<span class="cm-tag">🔒 Locked</span>':''}</div>
         <div class="cm-title">${cmText(p.title)}</div>
         <div class="cm-prev">${cmText(prev)}</div>
-        <div class="cm-meta">${cmText(p.author_name)}${p.is_staff?'<span class="cm-staff">STAFF</span>':''} · ${cmAgo(p.created_at)} · 💬 ${p.reply_count} · 👍 ${p.helpful_count}${pics?` · 📷 ${pics}`:''}</div>
+        <div class="cm-meta">${cmText(p.author_name)}${p.is_staff?'<span class="cm-staff">STAFF</span>':''} · ${cmAgo(p.created_at)}${pics?` · 📷 ${pics}`:''}</div>
+        <div class="cm-actions">
+          <button class="btn btn-sm ${cmMyVotes.has(p.id)?'btn-accent':'btn-outline'}" data-action="cm-like" data-id="${escH(p.id)}" data-n="${p.helpful_count}">👍 Like${p.helpful_count?' · '+p.helpful_count:''}</button>
+          <button class="btn btn-sm btn-outline" data-action="cm-comment" data-id="${escH(p.id)}">💬 Comment${p.reply_count?' · '+p.reply_count:''}</button>
+        </div>
       </div>`;
     }).join('');
   }
@@ -3176,7 +3188,7 @@ async function cmRenderThread(){
        <div class="cm-meta" style="margin:.2rem 0 1rem">${cmText(post.author_name)}${post.is_staff?'<span class="cm-staff">STAFF</span>':''} · ${cmAgo(post.created_at)}${post.edited_at?' · edited':''}</div>
        <div class="cm-body">${cmFormat(post.body)}</div>${cmImgsHtml(post.images, urls)}
        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.1rem">
-         <button class="btn btn-sm ${voted?'btn-accent':'btn-outline'}" data-action="cm-vote" data-id="${escH(post.id)}">👍 Helpful · ${post.helpful_count}</button>
+         <button class="btn btn-sm ${voted?'btn-accent':'btn-outline'}" data-action="cm-like" data-id="${escH(post.id)}" data-n="${post.helpful_count}">👍 Like${post.helpful_count?' · '+post.helpful_count:''}</button>
          ${mine?`<button class="btn btn-outline btn-sm" data-action="cm-edit-post" data-id="${escH(post.id)}">Edit</button>`:''}
          ${cmIsAdmin?`<button class="btn btn-outline btn-sm" data-action="cm-pin" data-id="${escH(post.id)}">${post.pinned?'Unpin':'📌 Pin'}</button><button class="btn btn-outline btn-sm" data-action="cm-lock" data-id="${escH(post.id)}">${post.locked?'Unlock':'🔒 Lock'}</button>`:''}
          ${(mine||cmIsAdmin)?`<button class="btn btn-red btn-sm" data-action="cm-del-post" data-id="${escH(post.id)}">Delete</button>`:''}
@@ -3192,7 +3204,7 @@ async function cmRenderThread(){
         ? `<textarea id="cm-edit-body" class="form-input" rows="4" maxlength="3000" style="resize:vertical;line-height:1.5">${escH(r.body)}</textarea>
            <div id="cm-edit-msg" style="font-size:12px;color:var(--red);margin-top:.4rem;display:none"></div>
            <div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="btn btn-accent btn-sm" data-action="cm-save-edit">Save changes</button><button class="btn btn-outline btn-sm" data-action="cm-cancel-edit">Cancel</button><button type="button" class="btn btn-outline btn-sm" data-action="cm-emoji" data-target="cm-edit-body">😊 Emoji</button></div>`
-        : `<div class="cm-body">${cmFormat(r.body)}</div>${cmImgsHtml(r.images, urls)}`}
+        : `<div class="cm-body">${cmFormat(r.body)}</div>${cmImgsHtml(r.images, urls)}${cmReplyLikes ? `<div style="margin-top:.5rem"><button class="btn btn-sm ${cmMyReplyVotes.has(r.id)?'btn-accent':'btn-outline'}" data-action="cm-like-reply" data-id="${escH(r.id)}" data-n="${r.helpful_count||0}">👍 Like${r.helpful_count?' · '+r.helpful_count:''}</button></div>` : ''}`}
     </div>`;
   };
 
@@ -3213,6 +3225,20 @@ async function cmRenderThread(){
           <button class="btn btn-accent btn-sm" id="cm-reply-btn" data-action="cm-reply" data-id="${escH(post.id)}" style="margin-top:.6rem">Post reply</button>
         </div>` : '<div class="notice notice-info" style="margin:1rem 0 0">This post is locked. New replies are turned off.</div>'}
       </div></div>`;
+  if(cmFocusReply) {
+    cmFocusReply = false;
+    const ta = document.getElementById('cm-reply-body');
+    if(ta) { ta.scrollIntoView({ block:'center' }); ta.focus(); }
+  }
+}
+
+// Update a Like button in place (no full re-render, so the page does not jump)
+function cmPatchLike(btn, on){
+  const n = Math.max(0, (+btn.dataset.n || 0) + (on ? 1 : -1));
+  btn.dataset.n = n;
+  btn.textContent = '👍 Like' + (n ? ' · ' + n : '');
+  btn.classList.toggle('btn-accent', on); btn.classList.toggle('btn-outline', !on);
+  return n;
 }
 
 // Fire-and-forget: asks the server to send the emails for something I just posted
@@ -3317,12 +3343,22 @@ async function cmAction(action, t){
       if(error) return bad('Could not save: ' + error.message);
       cmEditing = null; await cmRenderThread(); return;
     }
-    if(action === 'cm-vote') {
-      cmBusy = true;
-      if(cmMyVotes.has(id)) { const { error } = await sb.from('community_votes').delete().eq('post_id', id); if(error) throw error; cmMyVotes.delete(id); }
-      else { const { error } = await sb.from('community_votes').insert({ post_id: id }); if(error) throw error; cmMyVotes.add(id); }
-      cmBusy = false; await cmRenderThread(); return;
+    if(action === 'cm-like') {
+      cmBusy = true; let on;
+      if(cmMyVotes.has(id)) { const { error } = await sb.from('community_votes').delete().eq('post_id', id); if(error) throw error; cmMyVotes.delete(id); on = false; }
+      else { const { error } = await sb.from('community_votes').insert({ post_id: id }); if(error) throw error; cmMyVotes.add(id); on = true; }
+      cmBusy = false;
+      const n = cmPatchLike(t, on);
+      const p = cmPosts.find(x => x.id === id); if(p) p.helpful_count = n;
+      return;
     }
+    if(action === 'cm-like-reply') {
+      cmBusy = true; let on;
+      if(cmMyReplyVotes.has(id)) { const { error } = await sb.from('community_reply_votes').delete().eq('reply_id', id); if(error) throw error; cmMyReplyVotes.delete(id); on = false; }
+      else { const { error } = await sb.from('community_reply_votes').insert({ reply_id: id }); if(error) throw error; cmMyReplyVotes.add(id); on = true; }
+      cmBusy = false; cmPatchLike(t, on); return;
+    }
+    if(action === 'cm-comment') { cmFocusReply = true; await cmOpenThread(id); return; }
     if(action === 'cm-pin' || action === 'cm-lock') {
       const p = cmPosts.find(x=>x.id===id) || (await sb.from('community_posts').select('*').eq('id', id).single()).data;
       const patch = action === 'cm-pin' ? { pinned: !p.pinned } : { locked: !p.locked };
@@ -4670,7 +4706,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.11.1');
+  console.log('PostageSync initialized v2.12.1');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
