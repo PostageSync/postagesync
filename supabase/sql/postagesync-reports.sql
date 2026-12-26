@@ -62,7 +62,7 @@ language sql stable security definer set search_path = public, auth as $$
     where d.status = 'resolved' and d.credit_received > 0 and coalesce(d.resolved_at, d.updated_at) >= b.s and coalesce(d.resolved_at, d.updated_at) < b.e
     group by d.user_id
   )
-  select p.id, u.email::text, p.plan, p.business_name, coalesce(cp.email_monthly_report, true),
+  select p.id, u.email::text, p.plan, p.biz_name, coalesce(cp.email_monthly_report, true),
          coalesce(l.n,0), coalesce(ra.runs,0), coalesce(ra.shipments,0), ra.date_min, ra.date_max,
          coalesce(ra.net_variance,0), coalesce(ra.overcharged,0), coalesce(cj.carriers,'[]'::jsonb),
          coalesce(df.n,0), coalesce(df.amt,0), coalesce(dc.n,0), coalesce(dc.amt,0)
