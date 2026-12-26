@@ -360,7 +360,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.14.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.15.1</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -428,7 +428,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.14.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.15.1</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1058,12 +1058,14 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
       </div>
 
       <div class="section" id="settings-community" style="display:none">
-        <div class="section-head"><span class="section-title">Community emails</span></div>
+        <div class="section-head"><span class="section-title">Email preferences</span></div>
         <div class="section-body">
-          <p style="font-size:12px;color:var(--text2);margin-bottom:.85rem">Choose which Community emails you receive. Each email links straight to the conversation.</p>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:.85rem">Choose which emails you receive. Community emails link straight to the conversation.</p>
           <label style="display:flex;gap:.6rem;align-items:flex-start;font-size:13px;margin-bottom:.6rem;cursor:pointer"><input type="checkbox" id="cm-pref-replies" data-action="cm-pref" style="margin-top:3px"> <span>Email me when someone replies to a post I wrote or joined</span></label>
           <label style="display:flex;gap:.6rem;align-items:flex-start;font-size:13px;margin-bottom:.6rem;cursor:pointer"><input type="checkbox" id="cm-pref-announcements" data-action="cm-pref" style="margin-top:3px"> <span>Email me announcements and event invites</span></label>
           <label id="cm-pref-newposts-row" style="display:none;gap:.6rem;align-items:flex-start;font-size:13px;margin-bottom:.6rem;cursor:pointer"><input type="checkbox" id="cm-pref-newposts" data-action="cm-pref" style="margin-top:3px"> <span>Staff: email me when a member starts a new post</span></label>
+          <label id="cm-pref-report-row" style="display:none;gap:.6rem;align-items:flex-start;font-size:13px;margin-bottom:.6rem;cursor:pointer"><input type="checkbox" id="cm-pref-report" data-action="cm-pref" style="margin-top:3px"> <span>Email me a monthly results summary (shipments checked, what was found, dispute credits)</span></label>
+          <div id="cm-report-test-row" style="display:none;margin:.2rem 0 .6rem"><button class="btn btn-outline btn-sm" data-action="cm-report-test">Send me a test summary (last month)</button> <span id="cm-report-test-msg" style="font-size:12px;color:var(--text2);margin-left:.4rem"></span></div>
           <div id="cm-pref-msg" style="font-size:12px;color:var(--green);margin-top:.4rem;display:none">Saved ✓</div>
         </div>
       </div>
@@ -1368,6 +1370,7 @@ async function doSignout() {
   currentUser = null;
   userProfile = {};
   evLoaded = false; evList = []; evLinks = {}; evIsAdmin = false;
+  cmReportPref = true; cmReportAvail = false;
   cmPosts = []; cmIsAdmin = false; cmMyVotes = new Set(); cmMyReplyVotes = new Set(); cmReplyLikes = false; cmLoaded = false;
   document.getElementById('app-shell').style.display='none';
   document.getElementById('ps-chat-bubble').style.display='none';
@@ -2958,6 +2961,7 @@ function closeVideo(){
 const CM_CATS = { support:'Support Q&A', tips:'Tips & tricks', ideas:'Feature requests', announcements:'Announcements' };
 const CM_PAGE = 30;
 const CM_MAX_IMAGES = 4;
+let cmReportPref = true, cmReportAvail = false;
 let cmPosts = [], cmFilter = 'all', cmIsAdmin = false, cmMyVotes = new Set(), cmHasMore = false, cmLoaded = false, cmOpenId = null, cmBusy = false;
 let cmEditing = null;                 // { type:'post'|'reply', id }
 let cmMyReplyVotes = new Set(), cmReplyLikes = false, cmFocusReply = false;
@@ -3143,16 +3147,26 @@ async function cmLoadPrefs(){
   try {
     const { data } = await sb.from('community_prefs').select('*').eq('user_id', currentUser.id).maybeSingle();
     if(data) cmPrefs = { email_replies: data.email_replies !== false, email_announcements: data.email_announcements !== false, email_new_posts: data.email_new_posts !== false };
+    if(data) cmReportPref = data.email_monthly_report !== false;
   } catch(e) { /* prefs table not created yet: keep defaults */ }
+  // The monthly summary switch only appears once the reports SQL script has been run
+  try {
+    const { error: re } = await sb.from('community_prefs').select('email_monthly_report').limit(1);
+    cmReportAvail = !re;
+  } catch(e) { cmReportAvail = false; }
   const sec = document.getElementById('settings-community'); if(sec) sec.style.display = '';
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.checked = !!v; };
-  set('cm-pref-replies', cmPrefs.email_replies); set('cm-pref-announcements', cmPrefs.email_announcements); set('cm-pref-newposts', cmPrefs.email_new_posts);
+  set('cm-pref-report', cmReportPref); set('cm-pref-replies', cmPrefs.email_replies); set('cm-pref-announcements', cmPrefs.email_announcements); set('cm-pref-newposts', cmPrefs.email_new_posts);
   const row = document.getElementById('cm-pref-newposts-row'); if(row) row.style.display = cmIsAdmin ? 'flex' : 'none';
+  const rrow = document.getElementById('cm-pref-report-row'); if(rrow) rrow.style.display = cmReportAvail ? 'flex' : 'none';
+  const trow = document.getElementById('cm-report-test-row'); if(trow) trow.style.display = (cmReportAvail && cmIsAdmin) ? 'block' : 'none';
 }
 async function cmSavePrefs(){
   const get = id => { const el = document.getElementById(id); return el ? el.checked : true; };
   cmPrefs = { email_replies:get('cm-pref-replies'), email_announcements:get('cm-pref-announcements'), email_new_posts:get('cm-pref-newposts') };
-  const { error } = await sb.from('community_prefs').upsert({ user_id: currentUser.id, ...cmPrefs, updated_at: new Date().toISOString() }, { onConflict:'user_id' });
+  const row = { user_id: currentUser.id, ...cmPrefs, updated_at: new Date().toISOString() };
+  if(cmReportAvail){ cmReportPref = get('cm-pref-report'); row.email_monthly_report = cmReportPref; }
+  const { error } = await sb.from('community_prefs').upsert(row, { onConflict:'user_id' });
   const msg = document.getElementById('cm-pref-msg'); if(!msg) return;
   msg.textContent = error ? 'Could not save: ' + error.message : 'Saved ✓';
   msg.style.color = error ? 'var(--red)' : 'var(--green)'; msg.style.display = 'block';
@@ -3338,6 +3352,12 @@ async function cmAction(action, t){
     if(action === 'cm-img') { document.getElementById('cm-img-big').src = t.dataset.url; document.getElementById('modal-cm-img').style.display = 'flex'; return; }
     if(action === 'cm-close-img') { document.getElementById('modal-cm-img').style.display = 'none'; document.getElementById('cm-img-big').src = ''; return; }
     if(action === 'cm-pref') { await cmSavePrefs(); return; }
+    if(action === 'cm-report-test') {
+      const m = document.getElementById('cm-report-test-msg'); m.textContent = 'Sending…';
+      try { const { data, error } = await sb.functions.invoke('monthly-report', { body:{} }); m.textContent = error ? 'Could not send (is the monthly-report function deployed?)' : ((data && data.sent) ? 'Sent. Check your inbox.' : 'Nothing to send: no runs on your account.'); }
+      catch(e) { m.textContent = 'Could not send (is the monthly-report function deployed?)'; }
+      return;
+    }
     if(action === 'cm-rm-file') { cmPending[t.dataset.which].splice(+t.dataset.idx, 1); cmRenderChips(t.dataset.which); return; }
     if(action === 'cm-filter') { cmFilter = t.dataset.cat; await cmLoadPosts(true); cmRenderList(); cmUpdateBadge(); return; }
     if(action === 'cm-more')   { await cmLoadPosts(false); cmRenderList(); return; }
@@ -4985,7 +5005,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.14.1');
+  console.log('PostageSync initialized v2.15.1');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
