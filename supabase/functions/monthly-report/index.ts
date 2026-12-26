@@ -9,7 +9,7 @@
 // Test: the app's Settings page has a "Send me a test summary" button for the admin.
 // No imports on purpose: plain fetch + Web Crypto, so the logic can be tested without a Deno runtime.
 
-type Env = { SUPABASE_URL: string; SERVICE_KEY: string; RESEND_API_KEY: string; CRON_SECRET: string; APP_URL: string; FROM: string; PRO_URL: string }
+type Env = { SUPABASE_URL: string; SERVICE_KEY: string; RESEND_API_KEY: string; CRON_SECRET: string; APP_URL: string; FROM: string; PRO_URL: string; ALLOWED_ORIGIN?: string }
 type Row = Record<string, any>
 const TZ = 'America/Denver'
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -87,8 +87,10 @@ ${body}
 
 export async function handle(req: Request, env: Env, f: typeof fetch = fetch): Promise<Response> {
   const url = new URL(req.url)
+  const cors = { 'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || 'https://app.postagesync.com', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info, x-cron-secret', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Vary': 'Origin' }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const page = (status: number, title: string, msg: string, button?: string) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><body style="font-family:Arial,sans-serif;background:#f4efe3;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center"><div style="background:#fff;max-width:420px;padding:28px;border-radius:8px;text-align:center"><h2 style="margin-top:0">${esc(title)}</h2><p style="line-height:1.6;color:#4a4540">${esc(msg)}</p>${button || ''}</div></body>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
-  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
   const svc = { apikey: env.SERVICE_KEY, Authorization: `Bearer ${env.SERVICE_KEY}` }
   const rest = async (path: string, init: RequestInit = {}) => {
     const r = await f(`${env.SUPABASE_URL}/rest/v1/${path}`, { ...init, headers: { ...svc, 'Content-Type': 'application/json', ...(init.headers || {}) } })
