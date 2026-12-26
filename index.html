@@ -154,6 +154,11 @@ button{color:inherit!important}
 .cm-imgs{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem}
 .cm-imgs img{width:150px;height:110px;object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:zoom-in;background:var(--surface2)}
 .cm-chip{display:inline-flex;align-items:center;gap:.35rem;font-size:11px;font-family:var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:2px 8px;color:var(--text2)}
+.cm-emoji-pop{position:fixed;z-index:10000;width:320px;max-width:92vw;max-height:260px;overflow:auto;background:var(--surface);border:1px solid var(--border2,var(--border));border-radius:var(--radius-lg);padding:.6rem;box-shadow:0 8px 32px rgba(0,0,0,.45)}
+.cm-emoji-pop .cm-eh{font-family:var(--mono);font-size:10px;letter-spacing:.5px;color:var(--text3);margin:.4rem 0 .2rem}
+.cm-emoji-pop .cm-eg{display:flex;flex-wrap:wrap;gap:2px}
+.cm-emoji-pop button{background:none;border:none;font-size:20px;line-height:1;padding:5px;border-radius:6px;cursor:pointer}
+.cm-emoji-pop button:hover{background:var(--surface2)}
 .cm-chip button{background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;padding:0}
 .tip-card{white-space:normal;margin:.25rem 0 .5rem;padding:.6rem .8rem;border-left:2px solid var(--gold);background:var(--surface);border-radius:var(--radius);font-size:12px;line-height:1.55;color:var(--text2);font-family:var(--sans)}
 .tip-card b{color:var(--text)}
@@ -329,7 +334,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.10.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.11.1</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -397,7 +402,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.10.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.11.1</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1067,6 +1072,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
       <label class="form-label" for="cm-new-body">Details</label>
       <textarea id="cm-new-body" class="form-input" rows="7" maxlength="4000" placeholder="Share what you need help with, or what you have learned." style="resize:vertical;line-height:1.5"></textarea>
       <div style="margin-top:.85rem">
+        <button type="button" class="btn btn-outline btn-sm" data-action="cm-emoji" data-target="cm-new-body">😊 Emoji</button>
         <label class="btn btn-outline btn-sm" style="cursor:pointer;display:inline-block">📷 Add images<input type="file" id="cm-new-files" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="display:none"></label>
         <span style="font-size:11px;color:var(--text3);margin-left:.5rem">Up to 4 images. Photos are resized and location data is removed.</span>
         <div id="cm-new-chips" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem"></div>
@@ -2893,6 +2899,53 @@ function cmAgo(d){
 }
 function cmText(s){ return escH(s); }   // plain text (titles, previews)
 
+// ── Emoji picker ──
+const CM_EMOJI = [
+  ['Smileys', '😀 😁 😂 🤣 😊 😍 🙂 😉 😎 🤔 😅 😬 😢 😭 😡 🙄 🥳 😴 🤯 🙏'],
+  ['Hands', '👍 👎 👏 🙌 💪 👋 🤝 👀 ✌️ 🤞 👌 🫡'],
+  ['Shipping & business', '📦 🚚 ✈️ 🚢 📬 📮 🏷️ 🧾 💰 💵 📈 📉 📊 🛒 🏪 🏢'],
+  ['Status', '✅ ❌ ⚠️ ❓ ❗ 🔔 📌 🔒 ⏰ 🆘 💡 🔥'],
+  ['Fun', '🎉 ✨ ⭐ ❤️ 💔 💯 🎁 ☕ 🍕 🌟']
+];
+let cmEmojiTarget = null;
+function cmEmojiPop(){
+  let pop = document.getElementById('cm-emoji-pop');
+  if(pop) return pop;
+  pop = document.createElement('div'); pop.id = 'cm-emoji-pop'; pop.className = 'cm-emoji-pop'; pop.style.display = 'none';
+  pop.innerHTML = CM_EMOJI.map(([h, list]) => `<div class="cm-eh">${escH(h.toUpperCase())}</div><div class="cm-eg">${list.split(' ').map(e => `<button type="button" data-action="cm-emoji-pick" data-e="${e}">${e}</button>`).join('')}</div>`).join('');
+  document.body.appendChild(pop);
+  return pop;
+}
+function cmToggleEmoji(btn){
+  const pop = cmEmojiPop();
+  const target = btn.dataset.target;
+  if(pop.style.display !== 'none' && cmEmojiTarget === target) { pop.style.display = 'none'; return; }
+  cmEmojiTarget = target;
+  // A box that has never had the caret put in it (such as an edit form) gets the emoji at the end
+  const ta0 = document.getElementById(target);
+  if(ta0 && ta0.value.length && ta0.selectionStart === 0 && ta0.selectionEnd === 0) ta0.setSelectionRange(ta0.value.length, ta0.value.length);
+  pop.style.display = 'block';
+  const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  let left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+  let top = r.bottom + 6; if(top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+}
+function cmInsertEmoji(e){
+  const ta = document.getElementById(cmEmojiTarget); if(!ta) return;
+  const max = ta.maxLength > 0 ? ta.maxLength : Infinity;
+  if(ta.value.length + e.length > max) return;
+  const a = ta.selectionStart == null ? ta.value.length : ta.selectionStart, b = ta.selectionEnd == null ? a : ta.selectionEnd;
+  ta.value = ta.value.slice(0, a) + e + ta.value.slice(b);
+  ta.focus(); ta.setSelectionRange(a + e.length, a + e.length);
+}
+document.addEventListener('click', function(ev){
+  const pop = document.getElementById('cm-emoji-pop');
+  if(pop && pop.style.display !== 'none' && !ev.target.closest('#cm-emoji-pop') && !ev.target.closest('[data-action="cm-emoji"]')) pop.style.display = 'none';
+});
+document.addEventListener('keydown', function(ev){
+  if(ev.key === 'Escape') { const pop = document.getElementById('cm-emoji-pop'); if(pop) pop.style.display = 'none'; }
+});
+
 // Post bodies: plain text, with http(s) links made clickable. Everything else is escaped.
 function cmFormat(text){
   const raw = String(text == null ? '' : text);
@@ -3098,6 +3151,7 @@ async function cmOpenThread(id){
 }
 
 async function cmRenderThread(){
+  { const pp = document.getElementById('cm-emoji-pop'); if(pp) pp.style.display = 'none'; }
   const id = cmOpenId, view = document.getElementById('cm-thread-view');
   const [{ data: post, error: e1 }, { data: replies, error: e2 }] = await Promise.all([
     sb.from('community_posts').select('*').eq('id', id).maybeSingle(),
@@ -3117,7 +3171,7 @@ async function cmRenderThread(){
        <input id="cm-edit-title" class="form-input" maxlength="150" value="${escH(post.title)}" style="margin-bottom:.6rem">
        <textarea id="cm-edit-body" class="form-input" rows="8" maxlength="4000" style="resize:vertical;line-height:1.5">${escH(post.body)}</textarea>
        <div id="cm-edit-msg" style="font-size:12px;color:var(--red);margin-top:.4rem;display:none"></div>
-       <div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="btn btn-accent btn-sm" data-action="cm-save-edit">Save changes</button><button class="btn btn-outline btn-sm" data-action="cm-cancel-edit">Cancel</button></div>`
+       <div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="btn btn-accent btn-sm" data-action="cm-save-edit">Save changes</button><button class="btn btn-outline btn-sm" data-action="cm-cancel-edit">Cancel</button><button type="button" class="btn btn-outline btn-sm" data-action="cm-emoji" data-target="cm-edit-body">😊 Emoji</button></div>`
     : `<div class="cm-title" style="font-size:17px">${cmText(post.title)}</div>
        <div class="cm-meta" style="margin:.2rem 0 1rem">${cmText(post.author_name)}${post.is_staff?'<span class="cm-staff">STAFF</span>':''} · ${cmAgo(post.created_at)}${post.edited_at?' · edited':''}</div>
        <div class="cm-body">${cmFormat(post.body)}</div>${cmImgsHtml(post.images, urls)}
@@ -3137,7 +3191,7 @@ async function cmRenderThread(){
       ${editing
         ? `<textarea id="cm-edit-body" class="form-input" rows="4" maxlength="3000" style="resize:vertical;line-height:1.5">${escH(r.body)}</textarea>
            <div id="cm-edit-msg" style="font-size:12px;color:var(--red);margin-top:.4rem;display:none"></div>
-           <div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="btn btn-accent btn-sm" data-action="cm-save-edit">Save changes</button><button class="btn btn-outline btn-sm" data-action="cm-cancel-edit">Cancel</button></div>`
+           <div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="btn btn-accent btn-sm" data-action="cm-save-edit">Save changes</button><button class="btn btn-outline btn-sm" data-action="cm-cancel-edit">Cancel</button><button type="button" class="btn btn-outline btn-sm" data-action="cm-emoji" data-target="cm-edit-body">😊 Emoji</button></div>`
         : `<div class="cm-body">${cmFormat(r.body)}</div>${cmImgsHtml(r.images, urls)}`}
     </div>`;
   };
@@ -3153,7 +3207,7 @@ async function cmRenderThread(){
         ${reps.map(replyHtml).join('') || '<div style="font-size:12px;color:var(--text3)">No replies yet.</div>'}
         ${canReply ? `<div style="margin-top:1rem">
           <textarea id="cm-reply-body" class="form-input" rows="4" maxlength="3000" placeholder="Write a reply…" style="resize:vertical;line-height:1.5"></textarea>
-          <div style="margin-top:.5rem"><label class="btn btn-outline btn-sm" style="cursor:pointer;display:inline-block">📷 Add images<input type="file" id="cm-reply-files" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="display:none"></label></div>
+          <div style="margin-top:.5rem"><button type="button" class="btn btn-outline btn-sm" data-action="cm-emoji" data-target="cm-reply-body">😊 Emoji</button> <label class="btn btn-outline btn-sm" style="cursor:pointer;display:inline-block">📷 Add images<input type="file" id="cm-reply-files" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="display:none"></label></div>
           <div id="cm-reply-chips" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem"></div>
           <div id="cm-reply-msg" style="font-size:12px;color:var(--red);margin-top:.4rem;display:none"></div>
           <button class="btn btn-accent btn-sm" id="cm-reply-btn" data-action="cm-reply" data-id="${escH(post.id)}" style="margin-top:.6rem">Post reply</button>
@@ -3172,10 +3226,12 @@ function cmNotify(type, id){
 function cmRemoveFiles(paths){ if(paths && paths.length) sb.storage.from('community-images').remove(paths).catch(()=>{}); }
 
 async function cmAction(action, t){
-  if(cmBusy && action !== 'cm-close-img' && action !== 'cm-noop') return;
+  if(cmBusy && action !== 'cm-close-img' && action !== 'cm-noop' && action !== 'cm-emoji' && action !== 'cm-emoji-pick') return;
   const id = t.dataset.id;
   try {
     if(action === 'cm-noop') return;
+    if(action === 'cm-emoji') { cmToggleEmoji(t); return; }
+    if(action === 'cm-emoji-pick') { cmInsertEmoji(t.dataset.e); return; }
     if(action === 'cm-img') { document.getElementById('cm-img-big').src = t.dataset.url; document.getElementById('modal-cm-img').style.display = 'flex'; return; }
     if(action === 'cm-close-img') { document.getElementById('modal-cm-img').style.display = 'none'; document.getElementById('cm-img-big').src = ''; return; }
     if(action === 'cm-pref') { await cmSavePrefs(); return; }
@@ -4614,7 +4670,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.10.1');
+  console.log('PostageSync initialized v2.11.1');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
