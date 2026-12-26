@@ -312,7 +312,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.7.6</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.8.1</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -380,7 +380,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.7.6</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.8.1</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -867,7 +867,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div id="page-upgrade" class="page">
       <div class="page-header">
         <div class="page-title">Upgrade to Pro</div>
-        <div class="page-desc">Get all 4 carriers, dispute letters, scorecards, and every future update</div>
+        <div class="page-desc">Get all 4 carriers, dispute letters, scorecards, the tracking-number watchlist, and every future update</div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;max-width:700px;margin-bottom:1.5rem">
@@ -887,6 +887,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
             <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>Dispute letter generator</div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>All 4 carriers per run</div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>Carrier scorecards</div>
+            <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>Tracking-number watchlist</div>
             <div style="font-size:12px;color:var(--text3);display:flex;gap:8px"><span>✕</span>Unlimited history</div>
           </div>
         </div>
@@ -906,6 +907,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>One-click dispute letters</strong></div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>Dispute tracker</strong></div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>Carrier scorecards</strong></div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>Tracking-number watchlist</strong></div>
             <div style="font-size:12px;color:var(--text2);display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>All future updates included</strong></div>
           </div>
         </div>
@@ -954,6 +956,15 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
           </div>
           <button class="btn btn-red btn-sm" id="btn-clear-all-mappings" style="margin-top:.75rem">Clear all saved mappings</button>
           <div style="font-size:11px;color:var(--text3);margin-top:.35rem">Use this if your carrier files have changed format and you need to re-map all columns from scratch.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><span class="section-title">Subscription &amp; billing</span></div>
+        <div class="section-body">
+          <p style="font-size:12px;color:var(--text2);margin-bottom:1rem">Update your card, download invoices and receipts, or cancel your subscription. This opens Stripe's secure billing page. Sign in with the email you used to subscribe and Stripe will email you a one-time code.</p>
+          <a class="btn btn-accent" href="https://billing.stripe.com/p/login/6oU9AN4nodgz6c0goG1sQ00" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Manage billing ↗</a>
+          <div style="font-size:11px;color:var(--text3);margin-top:.5rem">Need help with billing? Email <b>info@postagesync.com</b>.</div>
         </div>
       </div>
 
@@ -1360,7 +1371,7 @@ function showUpgradePrompt(reason) {
     },
     'pro-video': {
       title: 'This video is for Pro',
-      desc: 'The Disputes and Carrier scorecards videos cover Pro features. Upgrade to Pro to watch them and use those tools.',
+      desc: 'The Disputes, Watchlist and Carrier scorecards videos cover Pro features. Upgrade to Pro to watch them and use those tools.',
     },
   };
   const m = messages[reason] || { title: 'Pro feature', desc: 'Upgrade to Pro to access this feature.' };
@@ -1394,7 +1405,14 @@ function showUpgradePrompt(reason) {
 }
 
 function applyPlanRestrictions(plan) {
-  if(plan === 'pro') return; // Pro gets everything
+  if(plan === 'pro') {
+    // Pro gets everything. Restore anything a previous Basic login in this tab may have hidden.
+    ['nav-disputes','nav-scorecards','nav-watchlist'].forEach(id=>{ const n=document.getElementById(id); if(n) n.style.display=''; });
+    const wc = document.querySelector('.stat-card[data-status="watched"]'); if(wc) wc.style.display='';
+    const nu = document.getElementById('nav-upgrade'); if(nu) nu.style.display='none';
+    const ub = document.getElementById('upgrade-banner'); if(ub) ub.remove();
+    return;
+  }
 
   if(plan === 'basic') {
     // Show upgrade nav item
@@ -1419,6 +1437,10 @@ function applyPlanRestrictions(plan) {
     const navScorecards = document.getElementById('nav-scorecards');
     if(navDisputes) navDisputes.style.display = 'none';
     if(navScorecards) navScorecards.style.display = 'none';
+    const navWatch = document.getElementById('nav-watchlist');
+    if(navWatch) navWatch.style.display = 'none';
+    const watchedCard = document.querySelector('.stat-card[data-status="watched"]');
+    if(watchedCard) watchedCard.style.display = 'none';
 
     // Add upgrade banner to sidebar bottom
     const sidebar = document.querySelector('.sidebar-bottom');
@@ -1437,6 +1459,8 @@ function applyPlanRestrictions(plan) {
 // NAVIGATION
 // ══════════════════════════════════════════
 function showPage(name) {
+  // Pro-only pages: Basic users are sent to the upgrade page
+  if(window.userPlan === 'basic' && ['watchlist','disputes','scorecards'].includes(name)) name = 'upgrade';
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
@@ -2544,6 +2568,7 @@ function renderTable() {
 // WATCHLIST
 // ══════════════════════════════════════════
 async function loadWatchlist(){
+  if(window.userPlan === 'basic'){ watchlist = []; watchlistError = null; renderDashWatch(); return; }
   if(!currentUser) return;
   const { data, error } = await sb.from('watchlist').select('*').eq('user_id', currentUser.id).order('created_at', {ascending:false});
   if(error) { watchlistError = error.message; watchlist = []; console.warn('Watchlist unavailable:', error.message); }
@@ -2708,6 +2733,8 @@ const EXPORT_HELP = {
            'It needs the tracking number and the amount charged. An "Adjusted Amount" column, if present, lets us flag adjustments.'] }
 };
 // Stripe Payment Link for the Pro plan ($49/mo)
+// Stripe customer portal (update card, invoices, cancel)
+const PORTAL_LINK = 'https://billing.stripe.com/p/login/6oU9AN4nodgz6c0goG1sQ00';
 const PRO_CHECKOUT = 'https://buy.stripe.com/3cIaERaLMb8rasgdcu1sQ01';
 // ── Training videos ──
 // To publish a video: upload it to Google Drive, set sharing to "Anyone with the link can view",
@@ -2717,7 +2744,7 @@ const TRAINING_VIDEOS = [
   { n:'02', title:'Reconcile', desc:'Uploading your shipping software export and carrier invoices, column mapping and reading the results.', length:'4 min', url:'https://drive.google.com/file/d/18yGGSH1jhcrzYwBJ8TyIDuRIE5wLLe2y/view?usp=drive_link' },
   { n:'03', title:'History', desc:'Finding, reviewing and deleting past reconciliation runs.', length:'2 min', url:'https://drive.google.com/file/d/1N0zu2Wdxi7JamuwjMT1ngPSx8Y_kRjhj/view?usp=drive_link' },
   { n:'04', pro:true, title:'Disputes', desc:'Writing dispute letters, tracking them and logging the credits you receive.', length:'2 min', url:'https://drive.google.com/file/d/1EqjIJbWSnzqovxfa01LTBNnaOlPGpWLA/view?usp=drive_link' },
-  { n:'05', title:'Watchlist', desc:'Adding tracking numbers you expect on a future bill, like return labels, and getting flagged when they appear.', length:'2 min', url:'https://drive.google.com/file/d/1Zp8KVlkoSRVTrI7OQgGiYZ52HTOMUDH5/view?usp=drive_link' },
+  { n:'05', pro:true, title:'Watchlist', desc:'Adding tracking numbers you expect on a future bill, like return labels, and getting flagged when they appear.', length:'2 min', url:'https://drive.google.com/file/d/1Zp8KVlkoSRVTrI7OQgGiYZ52HTOMUDH5/view?usp=drive_link' },
   { n:'06', pro:true, title:'Carrier scorecards', desc:'Comparing carriers by billing accuracy and overcharges.', length:'2 min', url:'https://drive.google.com/file/d/1_RgnDdwKSWAEtAyW0x4B8j6TiohxTHhV/view?usp=drive_link' },
   { n:'07', title:'Settings', desc:'Business name and saved column mappings.', length:'2 min', url:'https://drive.google.com/file/d/1lDg2bxFhFPGuKwN4TF_HznPE0w0viXe7/view?usp=drive_link' }
 ];
@@ -2769,7 +2796,7 @@ function updatePlanNote(){
   if(!el) return;
   if(window.userPlan === 'basic') {
     el.style.display = 'block';
-    el.innerHTML = `<b>Basic plan:</b> 1 carrier per run · ${allHistory.length} of 10 saved runs used. <a class="help-link" data-action="goto-page" data-page="upgrade">Upgrade to Pro for multi-carrier runs, unlimited history, dispute tracking and adjustment tips →</a>`;
+    el.innerHTML = `<b>Basic plan:</b> 1 carrier per run · ${allHistory.length} of 10 saved runs used. <a class="help-link" data-action="goto-page" data-page="upgrade">Upgrade to Pro for multi-carrier runs, unlimited history, dispute tracking, the watchlist and adjustment tips →</a>`;
   } else el.style.display = 'none';
 }
 
@@ -4067,7 +4094,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.7.6');
+  console.log('PostageSync initialized v2.8.1');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
@@ -4159,10 +4186,10 @@ Key facts about PostageSync:
 - "Not in software" usually means the carrier invoice covers a different date range than the PostalMate export — fix by exporting PostalMate for a wider date window (60-90 days)
 - Adjustment charges (e.g. UPS residential surcharges) are automatically detected and shown separately
 - Users can generate dispute letters for overcharges and adjustments
-- Basic plan: 1 carrier per run, 10 saved runs. Pro plan: multiple carriers per run, unlimited history, dispute letters and tracker, scorecards, and adjustment tips
+- Basic plan: 1 carrier per run, 10 saved runs. Pro plan: multiple carriers per run, unlimited history, dispute letters and tracker, scorecards, the tracking-number watchlist, and adjustment tips
 - Click any summary card on the results page to filter the table; use the search box to find a tracking number
 - Adjustment rows have a Tips button (Pro) explaining why the charge probably happened and how to avoid it
-- Watchlist page: users add tracking numbers (for example a return label made for an envelope) and are alerted when one appears on a carrier bill
+- Watchlist page (Pro plan only): users add tracking numbers (for example a return label made for an envelope) and are alerted when one appears on a carrier bill
 - The dashboard shows: days since last reconciliation, outstanding disputes total, most flagged carrier, total runs, avg match rate, overcharges found, credits recovered, open disputes, total adjustments
 - Dispute letters are generated automatically with neutral language — users can add optional notes before generating
 - History page lets users load past runs and delete runs
