@@ -312,7 +312,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.7.4</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.7.5</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -380,7 +380,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.7.4</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.7.5</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -922,7 +922,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
         </div>
       </div>
 
-      <a href="https://postagesync.com/checkout"
+      <a href="https://buy.stripe.com/3cIaERaLMb8rasgdcu1sQ01" target="_blank" rel="noopener"
         style="display:inline-flex;align-items:center;gap:8px;padding:.75rem 2rem;background:var(--amber);color:var(--dark);border-radius:var(--radius);font-size:14px;font-weight:700;text-decoration:none;letter-spacing:.5px">
         ⭐ Upgrade to Pro — $49/mo →
       </a>
@@ -1321,7 +1321,7 @@ function showInactiveScreen(status) {
       <img src="assets/logo.png" alt="PostageSync" style="width:160px;display:block;margin:0 auto .75rem">
       <div style="font-size:15px;font-weight:500;margin-bottom:.5rem;color:var(--text)">${msg}</div>
       <div style="font-size:13px;color:var(--text2);margin-bottom:1.75rem">${sub}</div>
-      <a href="https://postagesync.com/checkout"
+      <a href="https://postagesync.com/pricing/"
         style="display:block;padding:.7rem;background:var(--accent);color:#fff;border-radius:var(--radius);font-size:13px;font-weight:500;text-decoration:none;margin-bottom:.75rem">
         View plans →
       </a>
@@ -1341,6 +1341,10 @@ function showUpgradePrompt(reason) {
       title: "You've reached the 10-run limit",
       desc: 'Basic plan saves up to 10 reconciliation runs. Upgrade to Pro for unlimited history.',
     },
+    'pro-video': {
+      title: 'This video is for Pro',
+      desc: 'The Disputes and Carrier scorecards videos cover Pro features. Upgrade to Pro to watch them and use those tools.',
+    },
   };
   const m = messages[reason] || { title: 'Pro feature', desc: 'Upgrade to Pro to access this feature.' };
 
@@ -1358,7 +1362,7 @@ function showUpgradePrompt(reason) {
     </div>
     <p style="font-size:12px;color:var(--text2);margin-bottom:1rem;line-height:1.5">${m.desc}</p>
     <div style="display:flex;gap:.5rem">
-      <a href="https://postagesync.com/checkout"
+      <a href="${PRO_CHECKOUT}" target="_blank" rel="noopener"
         style="flex:1;padding:.5rem;background:var(--amber);color:var(--dark);border-radius:var(--radius);font-size:12px;font-weight:700;text-decoration:none;text-align:center">
         Upgrade to Pro →
       </a>
@@ -2686,6 +2690,8 @@ const EXPORT_HELP = {
            'Choose CSV or Excel with one row per label.',
            'It needs the tracking number and the amount charged. An "Adjusted Amount" column, if present, lets us flag adjustments.'] }
 };
+// Stripe Payment Link for the Pro plan ($49/mo)
+const PRO_CHECKOUT = 'https://buy.stripe.com/3cIaERaLMb8rasgdcu1sQ01';
 // ── Training videos ──
 // To publish a video: upload it to Google Drive, set sharing to "Anyone with the link can view",
 // then paste the link into the url field below. Leave url empty to show "Coming soon".
@@ -2693,9 +2699,9 @@ const TRAINING_VIDEOS = [
   { n:'01', title:'Overview', desc:'A quick tour of PostageSync: signing in, the dashboard, a first reconciliation, disputes and the watchlist.', length:'6 min', url:'https://drive.google.com/file/d/1_sqR7EzLPlueD8ofssfXevFfXKEv0Nrx/view?usp=drive_link' },
   { n:'02', title:'Reconcile', desc:'Uploading your shipping software export and carrier invoices, column mapping and reading the results.', length:'4 min', url:'https://drive.google.com/file/d/18yGGSH1jhcrzYwBJ8TyIDuRIE5wLLe2y/view?usp=drive_link' },
   { n:'03', title:'History', desc:'Finding, reviewing and deleting past reconciliation runs.', length:'2 min', url:'https://drive.google.com/file/d/1N0zu2Wdxi7JamuwjMT1ngPSx8Y_kRjhj/view?usp=drive_link' },
-  { n:'04', title:'Disputes', desc:'Writing dispute letters, tracking them and logging the credits you receive.', length:'2 min', url:'https://drive.google.com/file/d/1EqjIJbWSnzqovxfa01LTBNnaOlPGpWLA/view?usp=drive_link' },
+  { n:'04', pro:true, title:'Disputes', desc:'Writing dispute letters, tracking them and logging the credits you receive.', length:'2 min', url:'https://drive.google.com/file/d/1EqjIJbWSnzqovxfa01LTBNnaOlPGpWLA/view?usp=drive_link' },
   { n:'05', title:'Watchlist', desc:'Adding tracking numbers you expect on a future bill, like return labels, and getting flagged when they appear.', length:'2 min', url:'https://drive.google.com/file/d/1Zp8KVlkoSRVTrI7OQgGiYZ52HTOMUDH5/view?usp=drive_link' },
-  { n:'06', title:'Carrier scorecards', desc:'Comparing carriers by billing accuracy and overcharges.', length:'2 min', url:'https://drive.google.com/file/d/1_RgnDdwKSWAEtAyW0x4B8j6TiohxTHhV/view?usp=drive_link' },
+  { n:'06', pro:true, title:'Carrier scorecards', desc:'Comparing carriers by billing accuracy and overcharges.', length:'2 min', url:'https://drive.google.com/file/d/1_RgnDdwKSWAEtAyW0x4B8j6TiohxTHhV/view?usp=drive_link' },
   { n:'07', title:'Settings', desc:'Business name and saved column mappings.', length:'2 min', url:'https://drive.google.com/file/d/1lDg2bxFhFPGuKwN4TF_HznPE0w0viXe7/view?usp=drive_link' }
 ];
 function driveEmbedUrl(u){
@@ -2707,16 +2713,18 @@ function renderTraining(){
   if(!g) return;
   g.innerHTML = TRAINING_VIDEOS.map((v,i)=>{
     const ready = !!v.url;
+    const locked = ready && v.pro && window.userPlan === 'basic';
     return `<div class="tv-card${ready?' ready':''}" ${ready?`data-action="play-video" data-idx="${i}"`:''}>
-      <div class="tv-num">VIDEO ${escH(v.n)}</div>
+      <div class="tv-num">VIDEO ${escH(v.n)}${v.pro?' <span style="color:var(--amber)">· ⭐ PRO</span>':''}</div>
       <div class="tv-title">${escH(v.title)}</div>
       <div class="tv-desc">${escH(v.desc)}</div>
-      <div class="tv-foot">${ready ? '▶ Watch'+(v.length?' · '+escH(v.length):'') : 'Coming soon'}</div>
+      <div class="tv-foot">${!ready ? 'Coming soon' : locked ? '🔒 Upgrade to Pro to watch' : '▶ Watch'+(v.length?' · '+escH(v.length):'')}</div>
     </div>`;
   }).join('');
 }
 function playVideo(i){
   const v = TRAINING_VIDEOS[i]; if(!v || !v.url) return;
+  if(v.pro && window.userPlan === 'basic'){ showUpgradePrompt('pro-video'); return; }
   const emb = driveEmbedUrl(v.url);
   setText('video-title', v.title);
   document.getElementById('video-open').href = v.url;
@@ -4042,7 +4050,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.7.4');
+  console.log('PostageSync initialized v2.7.5');
 
   (async()=>{
     // Handle password reset redirect
