@@ -360,7 +360,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.15.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.16.1</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -412,6 +412,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
         <input type="password" id="signup-password" class="form-input" placeholder="8+ characters">
       </div>
       <button class="btn-primary" id="btn-signup">Create account</button>
+      <div style="font-size:12px;color:var(--text2);text-align:center;margin-top:.9rem;line-height:1.5">No card needed. Every new account gets <b>one free reconciliation</b>. Already subscribed? Use the email you paid with.</div>
     </div>
 
     <div id="auth-msg" class="auth-msg"></div>
@@ -428,7 +429,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.15.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.16.1</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -980,11 +981,15 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
         </div>
       </div>
 
-      <a href="https://buy.stripe.com/3cIaERaLMb8rasgdcu1sQ01" target="_blank" rel="noopener"
+      <a id="upgrade-pro-cta" href="https://buy.stripe.com/3cIaERaLMb8rasgdcu1sQ01" target="_blank" rel="noopener"
         style="display:inline-flex;align-items:center;gap:8px;padding:.75rem 2rem;background:var(--amber);color:var(--dark);border-radius:var(--radius);font-size:14px;font-weight:700;text-decoration:none;letter-spacing:.5px">
         ⭐ Upgrade to Pro — $49/mo →
       </a>
       <p style="font-size:11px;color:var(--text3);margin-top:.75rem;font-family:var(--mono)">Cancel anytime · Your existing data is preserved when you upgrade</p>
+      <div id="upgrade-free-extra" style="display:none;margin-top:1rem;font-size:12px;color:var(--text2);line-height:1.8">
+        Prefer Basic? <a id="upgrade-basic-cta" class="help-link" href="https://buy.stripe.com/6oU9AN4nodgz6c0goG1sQ00" target="_blank" rel="noopener">Choose Basic, $19/mo →</a><br>
+        Already paid? <a class="help-link" data-action="refresh-plan">Refresh my plan</a> <span id="upgrade-refresh-msg" style="color:var(--text3)"></span>
+      </div>
     </div>
 
     <!-- ── Community ── -->
@@ -1048,7 +1053,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
         </div>
       </div>
 
-      <div class="section">
+      <div class="section" id="settings-billing">
         <div class="section-head"><span class="section-title">Subscription &amp; billing</span></div>
         <div class="section-body">
           <p style="font-size:12px;color:var(--text2);margin-bottom:1rem">Update your card, download invoices and receipts, or cancel your subscription. This opens Stripe's secure billing page. Sign in with the email you used to subscribe and Stripe will email you a one-time code.</p>
@@ -1308,7 +1313,7 @@ async function doSignup() {
     if(!name||!email||!pass){ showAuthMsg('Please fill in all fields.'); return; }
     if(pass.length<8){ showAuthMsg('Password must be at least 8 characters.'); return; }
 
-    showAuthMsg('Checking your subscription...', 'success');
+    showAuthMsg('Setting up your account...', 'success');
 
     // Use RPC function to check approval (bypasses RLS for unauthenticated users)
     // Direct REST call (not sb.rpc): it never waits on the Supabase auth lock, so it can't hang,
@@ -1337,11 +1342,9 @@ async function doSignup() {
       return;
     }
 
-    if(approvalError || !approval || approval.length === 0) {
-      showAuthMsg('No active subscription found for this email. Please purchase a plan first.', 'error');
-      return;
-    }
-    if(approval[0].status !== 'active') {
+    // No purchase on file for this email: that is fine, it becomes a free account (one free run)
+    const isFree = !!(approvalError || !approval || approval.length === 0);
+    if(!isFree && approval[0].status !== 'active') {
       showAuthMsg('Your subscription is no longer active. Please renew to create an account.', 'error');
       return;
     }
@@ -1349,7 +1352,7 @@ async function doSignup() {
     showAuthMsg('Creating your account...', 'success');
     const { data, error } = await sb.auth.signUp({ email, password:pass, options:{ data:{ biz_name:name } } });
     if(error){ showAuthMsg(error.message); return; }
-    showAuthMsg('Account created! Check your email to confirm (look in your junk or spam folder too), then sign in.', 'success');
+    showAuthMsg(isFree ? 'Free account created! Check your email to confirm (look in your junk or spam folder too), then sign in to run your free reconciliation.' : 'Account created! Check your email to confirm (look in your junk or spam folder too), then sign in.', 'success');
   } catch(e) {
     console.error('Signup error:', e);
     showAuthMsg('Something went wrong: ' + e.message);
@@ -1467,7 +1470,8 @@ async function initApp(user) {
   const plan = profile?.plan || 'none';
   const status = profile?.status || 'inactive';
 
-  if(status !== 'active' || plan === 'none') {
+  const isFreeAcct = (plan === 'free' && status === 'free');
+  if(!isFreeAcct && (status !== 'active' || plan === 'none')) {
     showInactiveScreen(status);
     return;
   }
@@ -1483,8 +1487,10 @@ async function initApp(user) {
   const { data: maps } = await sb.from('column_maps').select('*').eq('user_id', user.id);
   if(maps) maps.forEach(m => { columnMaps[m.carrier] = m.mapping; });
 
-  await loadWatchlist();
-  cmInit().catch(e=>console.warn('Community unavailable:', e));
+  if(!isFreeAcct) {
+    await loadWatchlist();
+    cmInit().catch(e=>console.warn('Community unavailable:', e));
+  }
   await loadDashboard();
   await loadHistory();
   await loadDisputes();
@@ -1529,6 +1535,27 @@ function showInactiveScreen(status) {
     </div>`;
 }
 
+function checkoutUrl(base) {
+  const e = currentUser && currentUser.email;
+  return e ? base + (base.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(e) : base;
+}
+function updateFreeBanner() {
+  const b = document.getElementById('free-banner'); if(!b) return;
+  const used = !!(userProfile && userProfile.free_run_used);
+  b.innerHTML = used
+    ? `<span style="color:var(--accent)">Free run used</span><br><span style="color:var(--text2)">Choose a plan to keep going →</span>`
+    : `<span style="color:var(--accent)">Free account</span><br><span style="color:var(--text2)">1 free reconciliation included</span>`;
+}
+async function refreshPlan() {
+  const m = document.getElementById('upgrade-refresh-msg');
+  if(m) m.textContent = 'Checking…';
+  try {
+    const { data } = await sb.from('profiles').select('plan,status').eq('id', currentUser.id).single();
+    if(data && data.status === 'active' && (data.plan === 'basic' || data.plan === 'pro')) { location.reload(); return; }
+    if(m) m.textContent = 'Not active yet. It can take a minute after checkout. Try again shortly, and make sure you paid with this account email.';
+  } catch(e) { if(m) m.textContent = 'Could not check just now. Try again in a moment.'; }
+}
+
 function showUpgradePrompt(reason) {
   const messages = {
     'multiple-carriers': {
@@ -1538,6 +1565,14 @@ function showUpgradePrompt(reason) {
     'history-limit': {
       title: "You've reached the 10-run limit",
       desc: 'Basic plan saves up to 10 reconciliation runs. Upgrade to Pro for unlimited history.',
+    },
+    'free-used': {
+      title: "You've used your free run",
+      desc: 'Choose a plan to keep reconciling, save your history, export results and generate dispute letters.',
+    },
+    'free-feature': {
+      title: 'Included with a paid plan',
+      desc: 'Export, dispute letters and saved history come with Basic and Pro. Choose a plan to unlock them.',
     },
     'pro-video': {
       title: 'This video is for Pro',
@@ -1560,7 +1595,7 @@ function showUpgradePrompt(reason) {
     </div>
     <p style="font-size:12px;color:var(--text2);margin-bottom:1rem;line-height:1.5">${m.desc}</p>
     <div style="display:flex;gap:.5rem">
-      <a href="${PRO_CHECKOUT}" target="_blank" rel="noopener"
+      <a href="${checkoutUrl(PRO_CHECKOUT)}" target="_blank" rel="noopener"
         style="flex:1;padding:.5rem;background:var(--amber);color:var(--dark);border-radius:var(--radius);font-size:12px;font-weight:700;text-decoration:none;text-align:center">
         Upgrade to Pro →
       </a>
@@ -1577,14 +1612,45 @@ function showUpgradePrompt(reason) {
 function applyPlanRestrictions(plan) {
   if(plan === 'pro') {
     // Pro gets everything. Restore anything a previous Basic login in this tab may have hidden.
-    ['nav-disputes','nav-scorecards','nav-watchlist'].forEach(id=>{ const n=document.getElementById(id); if(n) n.style.display=''; });
+    ['nav-disputes','nav-scorecards','nav-watchlist','nav-history','nav-community','nav-events'].forEach(id=>{ const n=document.getElementById(id); if(n) n.style.display=''; });
+    const fb = document.getElementById('free-banner'); if(fb) fb.remove();
+    const sb2 = document.getElementById('settings-billing'); if(sb2) sb2.style.display='';
     const wc = document.querySelector('.stat-card[data-status="watched"]'); if(wc) wc.style.display='';
     const nu = document.getElementById('nav-upgrade'); if(nu) nu.style.display='none';
     const ub = document.getElementById('upgrade-banner'); if(ub) ub.remove();
     return;
   }
 
+  if(plan === 'free') {
+    // Free account: one full reconciliation, nothing saved, paid features locked
+    ['nav-history','nav-disputes','nav-scorecards','nav-watchlist','nav-community','nav-events'].forEach(id=>{ const n=document.getElementById(id); if(n) n.style.display='none'; });
+    const watchedCard = document.querySelector('.stat-card[data-status="watched"]'); if(watchedCard) watchedCard.style.display = 'none';
+    const sbill = document.getElementById('settings-billing'); if(sbill) sbill.style.display = 'none';
+    const navUpgrade = document.getElementById('nav-upgrade');
+    if(navUpgrade) { navUpgrade.style.display = 'flex'; navUpgrade.innerHTML = '<span class="nav-icon">⭐</span> Choose a plan'; }
+    const t = document.querySelector('#page-upgrade .page-title'); if(t) t.textContent = 'Choose your plan';
+    const d = document.querySelector('#page-upgrade .page-desc'); if(d) d.textContent = 'Keep your results, export them, and dispute overcharges. Use the same email you signed up with at checkout.';
+    const basicCard = document.querySelector('#page-upgrade .section'); if(basicCard) { basicCard.style.opacity = '1'; const bt = basicCard.querySelector('.section-title'); if(bt) bt.textContent = 'Basic'; }
+    const extra = document.getElementById('upgrade-free-extra'); if(extra) extra.style.display = 'block';
+    const proA = document.getElementById('upgrade-pro-cta'); if(proA) proA.href = checkoutUrl(PRO_CHECKOUT);
+    const basicA = document.getElementById('upgrade-basic-cta'); if(basicA) basicA.href = checkoutUrl(BASIC_CHECKOUT);
+    const sidebar = document.querySelector('.sidebar-bottom');
+    if(sidebar && !document.getElementById('free-banner')) {
+      const banner = document.createElement('div');
+      banner.id = 'free-banner';
+      banner.style.cssText = 'padding:.6rem .75rem;margin-bottom:.5rem;background:var(--accent-dim);border:1px solid var(--accent);border-radius:var(--radius);font-size:11px;font-family:var(--mono);cursor:pointer';
+      banner.addEventListener('click', ()=>showPage('upgrade'));
+      sidebar.prepend(banner);
+    }
+    updateFreeBanner();
+    updatePlanNote();
+    return;
+  }
+
   if(plan === 'basic') {
+    ['nav-history','nav-community','nav-events'].forEach(id=>{ const n=document.getElementById(id); if(n) n.style.display=''; });
+    const fb = document.getElementById('free-banner'); if(fb) fb.remove();
+    const sb2 = document.getElementById('settings-billing'); if(sb2) sb2.style.display='';
     // Show upgrade nav item
     const navUpgrade = document.getElementById('nav-upgrade');
     if(navUpgrade) navUpgrade.style.display = 'flex';
@@ -1631,6 +1697,7 @@ function applyPlanRestrictions(plan) {
 function showPage(name) {
   // Pro-only pages: Basic users are sent to the upgrade page
   if(window.userPlan === 'basic' && ['watchlist','disputes','scorecards'].includes(name)) name = 'upgrade';
+  if(window.userPlan === 'free' && ['history','watchlist','disputes','scorecards','community','events'].includes(name)) name = 'upgrade';
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
@@ -2081,6 +2148,12 @@ async function startReconciliation() {
   document.getElementById('recon-results').style.display='none';
 
   try {
+    // Free account: one run only
+    if(window.userPlan === 'free' && userProfile && userProfile.free_run_used) {
+      setStatus('⚠ Your free run has been used');
+      showUpgradePrompt('free-used');
+      resetRunBtn(); return;
+    }
     // Basic plan — only allow 1 carrier per run
     const allUploaded = ['ups','fedex','dhl','usps'].filter(c=>uploadedFiles[c]);
     if(window.userPlan === 'basic' && allUploaded.length > 1) {
@@ -2740,7 +2813,7 @@ function renderTable() {
 // WATCHLIST
 // ══════════════════════════════════════════
 async function loadWatchlist(){
-  if(window.userPlan === 'basic'){ watchlist = []; watchlistError = null; renderDashWatch(); return; }
+  if(window.userPlan !== 'pro'){ watchlist = []; watchlistError = null; renderDashWatch(); return; }
   if(!currentUser) return;
   const { data, error } = await sb.from('watchlist').select('*').eq('user_id', currentUser.id).order('created_at', {ascending:false});
   if(error) { watchlistError = error.message; watchlist = []; console.warn('Watchlist unavailable:', error.message); }
@@ -2908,6 +2981,7 @@ const EXPORT_HELP = {
 // Stripe customer portal (update card, invoices, cancel)
 const PORTAL_LINK = 'https://billing.stripe.com/p/login/6oU9AN4nodgz6c0goG1sQ00';
 const PRO_CHECKOUT = 'https://buy.stripe.com/3cIaERaLMb8rasgdcu1sQ01';
+const BASIC_CHECKOUT = 'https://buy.stripe.com/6oU9AN4nodgz6c0goG1sQ00';
 // ── Training videos ──
 // To publish a video: upload it to Google Drive, set sharing to "Anyone with the link can view",
 // then paste the link into the url field below. Leave url empty to show "Coming soon".
@@ -2929,7 +3003,7 @@ function renderTraining(){
   if(!g) return;
   g.innerHTML = TRAINING_VIDEOS.map((v,i)=>{
     const ready = !!v.url;
-    const locked = ready && v.pro && window.userPlan === 'basic';
+    const locked = ready && v.pro && window.userPlan !== 'pro';
     return `<div class="tv-card${ready?' ready':''}" ${ready?`data-action="play-video" data-idx="${i}"`:''}>
       <div class="tv-num">VIDEO ${escH(v.n)}${v.pro?' <span style="color:var(--amber)">· ⭐ PRO</span>':''}</div>
       <div class="tv-title">${escH(v.title)}</div>
@@ -2940,7 +3014,7 @@ function renderTraining(){
 }
 function playVideo(i){
   const v = TRAINING_VIDEOS[i]; if(!v || !v.url) return;
-  if(v.pro && window.userPlan === 'basic'){ showUpgradePrompt('pro-video'); return; }
+  if(v.pro && window.userPlan !== 'pro'){ showUpgradePrompt('pro-video'); return; }
   const emb = driveEmbedUrl(v.url);
   setText('video-title', v.title);
   document.getElementById('video-open').href = v.url;
@@ -3702,6 +3776,13 @@ function openExportHelp(which){
 function updatePlanNote(){
   const el = document.getElementById('plan-note');
   if(!el) return;
+  if(window.userPlan === 'free') {
+    el.style.display = 'block';
+    el.innerHTML = (userProfile && userProfile.free_run_used)
+      ? `<b>Your free run is used.</b> <a class="help-link" data-action="goto-page" data-page="upgrade">Choose a plan to keep reconciling →</a>`
+      : `<b>Free account:</b> one full reconciliation, any carriers. It isn't saved, and export and dispute tools come with a paid plan.`;
+    return;
+  }
   if(window.userPlan === 'basic') {
     el.style.display = 'block';
     el.innerHTML = `<b>Basic plan:</b> 1 carrier per run · ${allHistory.length} of 10 saved runs used. <a class="help-link" data-action="goto-page" data-page="upgrade">Upgrade to Pro for multi-carrier runs, unlimited history, dispute tracking, the watchlist and adjustment tips →</a>`;
@@ -3730,6 +3811,7 @@ function updateResultSelection() {
 }
 
 function openDisputeFromSelected() {
+  if(window.userPlan === 'free') { showUpgradePrompt('free-feature'); return; }
   const checked = document.querySelectorAll('.result-checkbox:checked');
   if(!checked.length) return;
   const rows = Array.from(checked).map(c=>({
@@ -3767,8 +3849,22 @@ function setFilter(f, btn) {
 // ══════════════════════════════════════════
 // SAVE RUN TO HISTORY
 // ══════════════════════════════════════════
+async function finishFreeRun() {
+  try { await sb.rpc('use_free_run'); } catch(e) { console.warn('Could not record free run:', e); }
+  if(userProfile) userProfile.free_run_used = true;
+  updateFreeBanner(); updatePlanNote();
+  const old = document.getElementById('free-run-notice'); if(old) old.remove();
+  const box = document.createElement('div');
+  box.id = 'free-run-notice';
+  box.className = 'notice notice-info';
+  box.style.cssText = 'margin-bottom:1rem;line-height:1.6';
+  box.innerHTML = `<b>That was your free run.</b> These results are not saved, so look them over now. A paid plan keeps your history, lets you export results and generate dispute letters for the overcharges found. <a class="help-link" data-action="goto-page" data-page="upgrade">Choose a plan →</a>`;
+  const host = document.getElementById('recon-results'); if(host) host.prepend(box);
+}
+
 async function saveRunToHistory(rows, dateRanges) {
   if(!currentUser) return;
+  if(window.userPlan === 'free') { await finishFreeRun(); return; }
 
   // Basic plan — enforce 10 run limit
   if(window.userPlan === 'basic' && allHistory.length >= 10) {
@@ -4229,6 +4325,7 @@ ${bizName||'[Your Business Name]'}`;
 
 
 function openDisputeModal() {
+  if(window.userPlan === 'free') { showUpgradePrompt('free-feature'); return; }
   const carriers = [...new Set(reconRows.filter(r=>r.status==='overcharge').map(r=>r.carrier))];
   if(!carriers.length){ alert('No overcharged shipments to dispute.'); return; }
   disputeData = {};
@@ -4660,6 +4757,7 @@ async function deleteMapping(carrier) {
 // ══════════════════════════════════════════
 function exportCSV() {
   if(!reconRows.length) return;
+  if(window.userPlan === 'free') { showUpgradePrompt('free-feature'); return; }
   const header = 'Tracking #,Carrier,Billed,Quoted,Variance,Status\n';
   const rows = reconRows.map(r=>[
     r.tk, CARRIER_NAMES[r.carrier]||r.carrier,
@@ -4675,6 +4773,7 @@ function exportCSV() {
 
 function exportPDF() {
   if(!reconRows.length) return;
+  if(window.userPlan === 'free') { showUpgradePrompt('free-feature'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
   const biz = userProfile?.biz_name || 'PostageSync';
@@ -4871,6 +4970,7 @@ function bindEvents() {
     if(t.matches('#wl-filter-bar .filter-btn[data-wlfilter]')) { wlFilter = t.dataset.wlfilter; renderWatchlist(); return; }
     if(action === 'jump-filter') { setResultFilter(t.dataset.status); return; }
     if(action === 'goto-page') { e.preventDefault(); showPage(t.dataset.page); return; }
+    if(action === 'refresh-plan') { e.preventDefault(); refreshPlan(); return; }
     if(action === 'export-help') { e.preventDefault(); openExportHelp(t.dataset.which); return; }
     if(action === 'play-video') { playVideo(+t.dataset.idx); return; }
     if(action === 'close-video') { closeVideo(); return; }
@@ -5005,7 +5105,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.15.1');
+  console.log('PostageSync initialized v2.16.1');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
