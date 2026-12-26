@@ -4,7 +4,7 @@
 
 <head>
 <meta charset="UTF-8">
-<link rel="icon" type="image/png" href="https://assets.cdn.filesafe.space/U7Ai5bVzyDQ7GxWcvBlx/media/6a25a4dd49e55f85199bae03.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PostageSync by Ship Utah Consulting</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
@@ -311,8 +311,8 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 ════════════════════════════════════════════ -->
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
-    <img src="https://assets.cdn.filesafe.space/U7Ai5bVzyDQ7GxWcvBlx/media/6a25a73ff607d4002bb8bee9.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.7.3</div>
+    <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.7.4</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -378,9 +378,9 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
   <!-- Sidebar -->
   <aside class="sidebar">
     <div class="sidebar-logo">
-      <img src="https://assets.cdn.filesafe.space/U7Ai5bVzyDQ7GxWcvBlx/media/6a25a73ff607d4002bb8bee9.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
+      <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.7.3</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.7.4</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1318,7 +1318,7 @@ function showInactiveScreen(status) {
   screen.innerHTML = `
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem;max-width:420px;width:100%;text-align:center">
       <div style="font-size:32px;margin-bottom:1rem">🔒</div>
-      <img src="https://assets.cdn.filesafe.space/U7Ai5bVzyDQ7GxWcvBlx/media/6a25a73ff607d4002bb8bee9.png" alt="PostageSync" style="width:160px;display:block;margin:0 auto .75rem">
+      <img src="assets/logo.png" alt="PostageSync" style="width:160px;display:block;margin:0 auto .75rem">
       <div style="font-size:15px;font-weight:500;margin-bottom:.5rem;color:var(--text)">${msg}</div>
       <div style="font-size:13px;color:var(--text2);margin-bottom:1.75rem">${sub}</div>
       <a href="https://postagesync.com/checkout"
@@ -4042,7 +4042,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.7.3');
+  console.log('PostageSync initialized v2.7.4');
 
   (async()=>{
     // Handle password reset redirect
@@ -4092,7 +4092,7 @@ function showPasswordUpdateForm() {
   const authCard = document.querySelector('.auth-card');
   if(!authCard) return;
   authCard.innerHTML = `
-    <img src="https://assets.cdn.filesafe.space/U7Ai5bVzyDQ7GxWcvBlx/media/6a25a73ff607d4002bb8bee9.png" alt="PostageSync" style="width:200px;margin:0 auto 1rem;display:block">
+    <img src="assets/logo.png" alt="PostageSync" style="width:200px;margin:0 auto 1rem;display:block">
     <div class="auth-sub" style="margin-bottom:1.5rem">Set your new password</div>
     <div class="form-group">
       <label class="form-label">New password</label>
