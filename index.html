@@ -313,7 +313,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 .hi-stats{display:flex;gap:.75rem;font-size:11px;font-family:var(--mono)}
 
 /* ── Dispute ── */
-.dispute-textarea{width:100%;min-height:180px;padding:.75rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--on-accent)!important;-webkit-text-fill-color:var(--on-accent)!important;font-size:12px;font-family:var(--mono);resize:vertical;outline:none;line-height:1.6;opacity:1!important}
+.dispute-textarea{width:100%;min-height:180px;padding:.75rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;font-size:12px;font-family:var(--mono);resize:vertical;outline:none;line-height:1.6;opacity:1!important}
 .dispute-textarea:focus{border-color:var(--accent)}
 
 /* ── Scorecard ── */
@@ -360,7 +360,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.16.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.16.2</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -429,7 +429,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.16.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.16.2</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -5105,7 +5105,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.16.1');
+  console.log('PostageSync initialized v2.16.2');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
