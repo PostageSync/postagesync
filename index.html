@@ -225,7 +225,7 @@ a.btn{text-decoration:none}
 .btn-red:hover{background:var(--red-dim)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ── Per-carrier reconcile (v2.19.1) ── */
+/* ── Per-carrier reconcile (v2.19.2) ── */
 .upload-zone.drag,.upload-zone-pm.drag{border-color:var(--accent);background:var(--accent-dim)}
 .carrier-card{display:flex;flex-direction:column;min-width:0}
 .carrier-card .upload-zone{margin-bottom:.6rem}
@@ -378,7 +378,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.19.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.19.2</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -447,7 +447,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.19.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.19.2</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1751,7 +1751,7 @@ function showPage(name) {
 // FILE LOADING
 // ══════════════════════════════════════════
 // ══════════════════════════════════════════
-// FILE SETS (v2.19.1): many files per box
+// FILE SETS (v2.19.2): many files per box
 // ══════════════════════════════════════════
 const ROLES = ['pm','ups','fedex','dhl','usps'];
 let fileSets = { pm:[], ups:[], fedex:[], dhl:[], usps:[] };   // arrays of { file, warn }
@@ -1988,7 +1988,7 @@ function showQuickMapping(carrier, cols, isRemap=false, rawRows=null, detectedHe
 }
 
 // ══════════════════════════════════════════
-// FILE CHECK (v2.19.1)
+// FILE CHECK (v2.19.2)
 // Looks at a file's column names, file name and tracking-number pattern to warn
 // when a file was added to the wrong box (for example a FedEx file in UPS).
 // ══════════════════════════════════════════
@@ -3237,9 +3237,10 @@ const EXPORT_HELP = {
            'Rename the file with the carrier name and the invoice date range, for example <b>UPS Dec 13 to Dec 19 2026.csv</b>, so you can tell which weeks you have already done.',
            'It should have a <b>Tracking Number</b> column and a <b>Net Charge</b> (or similar) column. Extra columns, like charge type, help us spot adjustments.'] },
   fedex: { title:'Get your FedEx invoice file',
-    steps:['Sign in to FedEx Billing Online and open the invoice you want to check.',
-           'Download or export the invoice <b>detail</b> as CSV or Excel.',
-           'Keep the <b>Invoice Number</b> column if there is one. We show it on adjustment rows so you can reference it in a dispute.'] },
+    steps:['Sign in at fedex.com, open your account menu and choose <b>View &amp; pay bill</b> to open FedEx Billing Online.',
+           'Open <b>Reporting</b> in the left menu and choose <b>Create report</b>. Set Filter Set to <b>Invoice</b>, check your <b>account number</b>, enter the date range your invoices cover (up to 180 days back) and set Status to <b>All</b>.',
+           'Under report columns, choose <b>All columns</b> and click <b>Prepare download</b>. Name the file with the carrier and the date range, for example <b>FedEx December 2026</b>, choose <b>CSV</b> and click Download.',
+           'Open <b>Download center</b>. The new file says <b>Pending</b> at first and can take a few minutes. Click <b>Refresh</b> every 30 seconds or so until it says <b>Completed</b>, then click the file name to download it.'] },
   dhl: { title:'Get your DHL invoice file',
     steps:['Sign in to your DHL Express invoice portal, or ask your DHL account contact for the invoice detail.',
            'Export the shipment-level detail as Excel or CSV.',
@@ -3268,7 +3269,7 @@ const TRAINING_VIDEOS = [  // group: omitted = 'Using PostageSync', 'files' = 'G
   { group:'files', n:'UPS', help:'ups', title:'Download your UPS invoice', desc:'Finding your invoice in the UPS Billing Center, downloading the full CSV, and naming the file.', length:'1.5 min', url:'https://drive.google.com/file/d/1_1sVOjBMJQhQgrzHkdXQ8Fan2djtwQrb/view?usp=drive_link' },
   { group:'files', n:'POSTALMATE', help:'pm', title:'Export from PostalMate', desc:'Running the shipment report and exporting it for PostageSync.', url:'' },
   { group:'files', n:'SHIPRITE', help:'pm', title:'Export from ShipRite', desc:'Running the shipment report and exporting it for PostageSync.', url:'' },
-  { group:'files', n:'FEDEX', help:'fedex', title:'Download your FedEx invoice', desc:'Getting your invoice detail from FedEx Billing Online.', url:'' },
+  { group:'files', n:'FEDEX', help:'fedex', title:'Download your FedEx invoice', desc:'Creating the report in FedEx Billing Online, waiting for it to complete, and downloading the CSV.', length:'1.5 min', url:'https://drive.google.com/file/d/1UyJG2RJi8A0fidxjWJ9UJQai3hjIwNeM/view?usp=sharing' },
   { group:'files', n:'DHL', help:'dhl', title:'Download your DHL invoice', desc:'Getting your shipment-level invoice detail from DHL Express.', url:'' },
   { group:'files', n:'USPS', help:'usps', title:'Download your USPS billing file', desc:'Getting your postage detail with one row per label.', url:'' }
 ];
@@ -5398,7 +5399,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.19.1');
+  console.log('PostageSync initialized v2.19.2');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
