@@ -225,7 +225,7 @@ a.btn{text-decoration:none}
 .btn-red:hover{background:var(--red-dim)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ── Per-carrier reconcile (v2.19.4) ── */
+/* ── Per-carrier reconcile (v2.19.5) ── */
 .upload-zone.drag,.upload-zone-pm.drag{border-color:var(--accent);background:var(--accent-dim)}
 .carrier-card{display:flex;flex-direction:column;min-width:0}
 .carrier-card .upload-zone{margin-bottom:.6rem}
@@ -378,7 +378,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.19.4</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.19.5</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -447,7 +447,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.19.4</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.19.5</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1751,7 +1751,7 @@ function showPage(name) {
 // FILE LOADING
 // ══════════════════════════════════════════
 // ══════════════════════════════════════════
-// FILE SETS (v2.19.4): many files per box
+// FILE SETS (v2.19.5): many files per box
 // ══════════════════════════════════════════
 const ROLES = ['pm','ups','fedex','dhl','usps'];
 let fileSets = { pm:[], ups:[], fedex:[], dhl:[], usps:[] };   // arrays of { file, warn }
@@ -1988,7 +1988,7 @@ function showQuickMapping(carrier, cols, isRemap=false, rawRows=null, detectedHe
 }
 
 // ══════════════════════════════════════════
-// FILE CHECK (v2.19.4)
+// FILE CHECK (v2.19.5)
 // Looks at a file's column names, file name and tracking-number pattern to warn
 // when a file was added to the wrong box (for example a FedEx file in UPS).
 // ══════════════════════════════════════════
@@ -3270,7 +3270,7 @@ const TRAINING_VIDEOS = [  // group: omitted = 'Using PostageSync', 'files' = 'G
   { n:'04', pro:true, title:'Disputes', desc:'Writing dispute letters, tracking them and logging the credits you receive.', length:'2 min', url:'https://drive.google.com/file/d/1EqjIJbWSnzqovxfa01LTBNnaOlPGpWLA/view?usp=drive_link' },
   { n:'05', pro:true, title:'Watchlist', desc:'Adding tracking numbers you expect on a future bill, like return labels, and getting flagged when they appear.', length:'2 min', url:'https://drive.google.com/file/d/1Zp8KVlkoSRVTrI7OQgGiYZ52HTOMUDH5/view?usp=drive_link' },
   { n:'06', pro:true, title:'Carrier scorecards', desc:'Comparing carriers by billing accuracy and overcharges.', length:'2 min', url:'https://drive.google.com/file/d/1_RgnDdwKSWAEtAyW0x4B8j6TiohxTHhV/view?usp=drive_link' },
-  { n:'07', title:'Settings', desc:'Business name and saved column mappings.', length:'2 min', url:'https://drive.google.com/file/d/1lDg2bxFhFPGuKwN4TF_HznPE0w0viXe7/view?usp=drive_link' },
+  { n:'07', title:'Settings', desc:'Saved column mappings, subscription and billing, email preferences, and your business name.', length:'2.5 min', url:'https://drive.google.com/file/d/1lDg2bxFhFPGuKwN4TF_HznPE0w0viXe7/view?usp=drive_link' },
   { group:'files', n:'UPS', help:'ups', title:'Download your UPS invoice', desc:'Finding your invoice in the UPS Billing Center, downloading the full CSV, and naming the file.', length:'1.5 min', url:'https://drive.google.com/file/d/1_1sVOjBMJQhQgrzHkdXQ8Fan2djtwQrb/view?usp=drive_link' },
   { group:'files', n:'POSTALMATE', help:'pm', title:'Export from PostalMate', desc:'Running Reconcile Carrier Billing, saving the report as a CSV for each carrier.', length:'1.2 min', url:'https://drive.google.com/file/d/1gajIRDIUX1pXFoIA2RIK6EHwckZP7oA9/view?usp=drive_link' },
   { group:'files', n:'SHIPRITE', help:'pm', title:'Export from ShipRite', desc:'Running the shipment report and exporting it for PostageSync.', url:'' },
@@ -5404,7 +5404,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.19.4');
+  console.log('PostageSync initialized v2.19.5');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
