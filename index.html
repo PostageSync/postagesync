@@ -225,7 +225,7 @@ a.btn{text-decoration:none}
 .btn-red:hover{background:var(--red-dim)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ── Per-carrier reconcile (v2.19.3) ── */
+/* ── Per-carrier reconcile (v2.19.4) ── */
 .upload-zone.drag,.upload-zone-pm.drag{border-color:var(--accent);background:var(--accent-dim)}
 .carrier-card{display:flex;flex-direction:column;min-width:0}
 .carrier-card .upload-zone{margin-bottom:.6rem}
@@ -378,7 +378,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.19.3</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.19.4</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -447,7 +447,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.19.3</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.19.4</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1751,7 +1751,7 @@ function showPage(name) {
 // FILE LOADING
 // ══════════════════════════════════════════
 // ══════════════════════════════════════════
-// FILE SETS (v2.19.3): many files per box
+// FILE SETS (v2.19.4): many files per box
 // ══════════════════════════════════════════
 const ROLES = ['pm','ups','fedex','dhl','usps'];
 let fileSets = { pm:[], ups:[], fedex:[], dhl:[], usps:[] };   // arrays of { file, warn }
@@ -1988,7 +1988,7 @@ function showQuickMapping(carrier, cols, isRemap=false, rawRows=null, detectedHe
 }
 
 // ══════════════════════════════════════════
-// FILE CHECK (v2.19.3)
+// FILE CHECK (v2.19.4)
 // Looks at a file's column names, file name and tracking-number pattern to warn
 // when a file was added to the wrong box (for example a FedEx file in UPS).
 // ══════════════════════════════════════════
@@ -3227,10 +3227,11 @@ function renderOnboarding(show){
 
 const EXPORT_HELP = {
   pm: { title:'Export from PostalMate / ShipRite',
-    steps:['Open the reports area of your shipping software and choose a shipment or carrier detail report (the exact name varies by version).',
-           'Set the date range to match your carrier invoice. Include the whole billing period, plus a few days either side if labels were printed early.',
-           'Make sure the report includes the <b>tracking number</b> and the <b>amount you quoted</b> the customer.',
-           'Export as Excel (.xlsx) or CSV, then upload it here.'] },
+    steps:['In PostalMate, open <b>Tools</b>, then <b>Reconcile Carrier Billing</b>, and log on with your user name and password.',
+           'Choose the <b>carrier</b> you want to reconcile, and set the date range to cover the invoice you are checking.',
+           'Click <b>Report</b>. PostalMate opens the report in Excel.',
+           'In Excel choose <b>File</b>, then <b>Save As</b>, and pick <b>CSV (Comma delimited)</b>. Name it with PM, the carrier and the date, for example "PM - DHL to Dec 28".',
+           'Repeat for each carrier, then upload each file in its carrier box. ShipRite users: look for the same carrier billing report; ShipRite\'s screens differ a little.'] },
   ups: { title:'Get your UPS invoice file',
     steps:['Sign in at ups.com, open your account menu, choose <b>Pay Bill</b>, then <b>Go to Billing Center</b>.',
            'Click <b>My Invoices</b>, find the invoice, click the three dots at the end of its row and choose <b>Download CSV Full</b>. The PDF and the CSV Summary will not work.',
@@ -3248,9 +3249,11 @@ const EXPORT_HELP = {
            'DHL emails you a zip file. Download it and open the zip.',
            'Rename the file with the carrier and date range, for example "DHL December", so you can tell which invoices you have already done.'] },
   usps: { title:'Get your USPS billing file',
-    steps:['Download the postage detail from the account where the labels were purchased (for example your USPS business account or your shipping platform).',
-           'Choose CSV or Excel with one row per label.',
-           'It needs the tracking number and the amount charged. An "Adjusted Amount" column, if present, lets us flag adjustments.'] }
+    steps:['Sign in to Stamps.com, open the <b>History</b> menu and choose <b>Search Print History</b>.',
+           'In Advanced Search, set <b>Date Range</b> to <b>Custom Date Range</b>, enter the start and end dates that cover your invoice, and click <b>Search</b>.',
+           'Click <b>Export</b> in the top right. It can take about half a minute to prepare; the file then appears in your downloads.',
+           'Rename the file with the carrier and the date range, for example "USPS December".',
+           'Using a different postage platform? Export the same detail from there: one row per label with the tracking number and amount charged.'] }
 };
 // Stripe Payment Link for the Pro plan ($49/mo)
 // Stripe customer portal (update card, invoices, cancel)
@@ -3269,11 +3272,11 @@ const TRAINING_VIDEOS = [  // group: omitted = 'Using PostageSync', 'files' = 'G
   { n:'06', pro:true, title:'Carrier scorecards', desc:'Comparing carriers by billing accuracy and overcharges.', length:'2 min', url:'https://drive.google.com/file/d/1_RgnDdwKSWAEtAyW0x4B8j6TiohxTHhV/view?usp=drive_link' },
   { n:'07', title:'Settings', desc:'Business name and saved column mappings.', length:'2 min', url:'https://drive.google.com/file/d/1lDg2bxFhFPGuKwN4TF_HznPE0w0viXe7/view?usp=drive_link' },
   { group:'files', n:'UPS', help:'ups', title:'Download your UPS invoice', desc:'Finding your invoice in the UPS Billing Center, downloading the full CSV, and naming the file.', length:'1.5 min', url:'https://drive.google.com/file/d/1_1sVOjBMJQhQgrzHkdXQ8Fan2djtwQrb/view?usp=drive_link' },
-  { group:'files', n:'POSTALMATE', help:'pm', title:'Export from PostalMate', desc:'Running the shipment report and exporting it for PostageSync.', url:'' },
+  { group:'files', n:'POSTALMATE', help:'pm', title:'Export from PostalMate', desc:'Running Reconcile Carrier Billing, saving the report as a CSV for each carrier.', length:'1.2 min', url:'https://drive.google.com/file/d/1gajIRDIUX1pXFoIA2RIK6EHwckZP7oA9/view?usp=drive_link' },
   { group:'files', n:'SHIPRITE', help:'pm', title:'Export from ShipRite', desc:'Running the shipment report and exporting it for PostageSync.', url:'' },
   { group:'files', n:'FEDEX', help:'fedex', title:'Download your FedEx invoice', desc:'Creating the report in FedEx Billing Online, waiting for it to complete, and downloading the CSV.', length:'1.5 min', url:'https://drive.google.com/file/d/1UyJG2RJi8A0fidxjWJ9UJQai3hjIwNeM/view?usp=sharing' },
   { group:'files', n:'DHL', help:'dhl', title:'Download your DHL invoice', desc:'Running the Consolidated CSV Report in DHL MyBill, then opening the zip DHL emails you.', length:'1.2 min', url:'https://drive.google.com/file/d/13AxVfvIrnDCS4cj8JYL06DcURQRwL059/view?usp=drive_link' },
-  { group:'files', n:'USPS', help:'usps', title:'Download your USPS billing file', desc:'Getting your postage detail with one row per label.', url:'' }
+  { group:'files', n:'USPS', help:'usps', title:'Download your USPS billing file', desc:'Exporting your print history from Stamps.com as a CSV.', length:'1.2 min', url:'https://drive.google.com/file/d/1n3XsXK4WV2MTxn9bJQhETZz9kgvU9yP0/view?usp=drive_link' }
 ];
 function driveEmbedUrl(u){
   const m = String(u||'').match(/drive\.google\.com\/file\/d\/([\w-]+)/) || String(u||'').match(/[?&]id=([\w-]+)/);
@@ -5401,7 +5404,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.19.3');
+  console.log('PostageSync initialized v2.19.4');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
