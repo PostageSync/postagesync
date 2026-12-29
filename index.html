@@ -225,7 +225,7 @@ a.btn{text-decoration:none}
 .btn-red:hover{background:var(--red-dim)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ── Per-carrier reconcile (v2.18.2) ── */
+/* ── Per-carrier reconcile (v2.19.1) ── */
 .upload-zone.drag,.upload-zone-pm.drag{border-color:var(--accent);background:var(--accent-dim)}
 .carrier-card{display:flex;flex-direction:column;min-width:0}
 .carrier-card .upload-zone{margin-bottom:.6rem}
@@ -378,7 +378,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.18.2</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.19.1</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -447,7 +447,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.18.2</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.19.1</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1071,7 +1071,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div id="page-training" class="page">
       <div class="page-header">
         <div class="page-title">Training videos</div>
-        <div class="page-desc">Short how-to videos for each part of PostageSync. Start with the overview.</div>
+        <div class="page-desc">Short how-to videos for each part of PostageSync, and for getting your files out of your shipping software and carrier accounts. Start with the overview.</div>
       </div>
       <div id="training-grid" class="training-grid"></div>
     </div>
@@ -1751,7 +1751,7 @@ function showPage(name) {
 // FILE LOADING
 // ══════════════════════════════════════════
 // ══════════════════════════════════════════
-// FILE SETS (v2.18.2): many files per box
+// FILE SETS (v2.19.1): many files per box
 // ══════════════════════════════════════════
 const ROLES = ['pm','ups','fedex','dhl','usps'];
 let fileSets = { pm:[], ups:[], fedex:[], dhl:[], usps:[] };   // arrays of { file, warn }
@@ -1988,7 +1988,7 @@ function showQuickMapping(carrier, cols, isRemap=false, rawRows=null, detectedHe
 }
 
 // ══════════════════════════════════════════
-// FILE CHECK (v2.18.2)
+// FILE CHECK (v2.19.1)
 // Looks at a file's column names, file name and tracking-number pattern to warn
 // when a file was added to the wrong box (for example a FedEx file in UPS).
 // ══════════════════════════════════════════
@@ -3232,8 +3232,9 @@ const EXPORT_HELP = {
            'Make sure the report includes the <b>tracking number</b> and the <b>amount you quoted</b> the customer.',
            'Export as Excel (.xlsx) or CSV, then upload it here.'] },
   ups: { title:'Get your UPS invoice file',
-    steps:['Sign in to your UPS billing account and open the invoice you want to check.',
-           'Download the invoice <b>detail</b> as CSV or Excel (the summary PDF will not work).',
+    steps:['Sign in at ups.com, open your account menu, choose <b>Pay Bill</b>, then <b>Go to Billing Center</b>.',
+           'Click <b>My Invoices</b>, find the invoice, click the three dots at the end of its row and choose <b>Download CSV Full</b>. The PDF and the CSV Summary will not work.',
+           'Rename the file with the carrier name and the invoice date range, for example <b>UPS Dec 13 to Dec 19 2026.csv</b>, so you can tell which weeks you have already done.',
            'It should have a <b>Tracking Number</b> column and a <b>Net Charge</b> (or similar) column. Extra columns, like charge type, help us spot adjustments.'] },
   fedex: { title:'Get your FedEx invoice file',
     steps:['Sign in to FedEx Billing Online and open the invoice you want to check.',
@@ -3256,14 +3257,20 @@ const BASIC_CHECKOUT = 'https://buy.stripe.com/6oU9AN4nodgz6c0goG1sQ00';
 // ── Training videos ──
 // To publish a video: upload it to Google Drive, set sharing to "Anyone with the link can view",
 // then paste the link into the url field below. Leave url empty to show "Coming soon".
-const TRAINING_VIDEOS = [
+const TRAINING_VIDEOS = [  // group: omitted = 'Using PostageSync', 'files' = 'Get your files' (help = key in EXPORT_HELP)
   { n:'01', title:'Overview', desc:'A quick tour of PostageSync: signing in, the dashboard, a first reconciliation, disputes and the watchlist.', length:'6 min', url:'https://drive.google.com/file/d/1_sqR7EzLPlueD8ofssfXevFfXKEv0Nrx/view?usp=drive_link' },
   { n:'02', title:'Reconcile', desc:'Adding your PostalMate / ShipRite reports and carrier invoices, reconciling one carrier at a time, and reading the results.', length:'5 min', url:'https://drive.google.com/file/d/18yGGSH1jhcrzYwBJ8TyIDuRIE5wLLe2y/view?usp=drive_link' },
   { n:'03', title:'History', desc:'Finding, reviewing and deleting past reconciliation runs.', length:'2 min', url:'https://drive.google.com/file/d/1N0zu2Wdxi7JamuwjMT1ngPSx8Y_kRjhj/view?usp=drive_link' },
   { n:'04', pro:true, title:'Disputes', desc:'Writing dispute letters, tracking them and logging the credits you receive.', length:'2 min', url:'https://drive.google.com/file/d/1EqjIJbWSnzqovxfa01LTBNnaOlPGpWLA/view?usp=drive_link' },
   { n:'05', pro:true, title:'Watchlist', desc:'Adding tracking numbers you expect on a future bill, like return labels, and getting flagged when they appear.', length:'2 min', url:'https://drive.google.com/file/d/1Zp8KVlkoSRVTrI7OQgGiYZ52HTOMUDH5/view?usp=drive_link' },
   { n:'06', pro:true, title:'Carrier scorecards', desc:'Comparing carriers by billing accuracy and overcharges.', length:'2 min', url:'https://drive.google.com/file/d/1_RgnDdwKSWAEtAyW0x4B8j6TiohxTHhV/view?usp=drive_link' },
-  { n:'07', title:'Settings', desc:'Business name and saved column mappings.', length:'2 min', url:'https://drive.google.com/file/d/1lDg2bxFhFPGuKwN4TF_HznPE0w0viXe7/view?usp=drive_link' }
+  { n:'07', title:'Settings', desc:'Business name and saved column mappings.', length:'2 min', url:'https://drive.google.com/file/d/1lDg2bxFhFPGuKwN4TF_HznPE0w0viXe7/view?usp=drive_link' },
+  { group:'files', n:'UPS', help:'ups', title:'Download your UPS invoice', desc:'Finding your invoice in the UPS Billing Center, downloading the full CSV, and naming the file.', length:'1.5 min', url:'https://drive.google.com/file/d/1_1sVOjBMJQhQgrzHkdXQ8Fan2djtwQrb/view?usp=drive_link' },
+  { group:'files', n:'POSTALMATE', help:'pm', title:'Export from PostalMate', desc:'Running the shipment report and exporting it for PostageSync.', url:'' },
+  { group:'files', n:'SHIPRITE', help:'pm', title:'Export from ShipRite', desc:'Running the shipment report and exporting it for PostageSync.', url:'' },
+  { group:'files', n:'FEDEX', help:'fedex', title:'Download your FedEx invoice', desc:'Getting your invoice detail from FedEx Billing Online.', url:'' },
+  { group:'files', n:'DHL', help:'dhl', title:'Download your DHL invoice', desc:'Getting your shipment-level invoice detail from DHL Express.', url:'' },
+  { group:'files', n:'USPS', help:'usps', title:'Download your USPS billing file', desc:'Getting your postage detail with one row per label.', url:'' }
 ];
 function driveEmbedUrl(u){
   const m = String(u||'').match(/drive\.google\.com\/file\/d\/([\w-]+)/) || String(u||'').match(/[?&]id=([\w-]+)/);
@@ -3272,15 +3279,25 @@ function driveEmbedUrl(u){
 function renderTraining(){
   const g = document.getElementById('training-grid');
   if(!g) return;
-  g.innerHTML = TRAINING_VIDEOS.map((v,i)=>{
+  const GROUPS = [
+    ['', 'Using PostageSync', 'How each part of the app works.'],
+    ['files', 'Get your files', 'How to export your reports and download your carrier invoices, ready to upload.']
+  ];
+  const card = (v,i)=>{
     const ready = !!v.url;
     const locked = ready && v.pro && window.userPlan !== 'pro';
     return `<div class="tv-card${ready?' ready':''}" ${ready?`data-action="play-video" data-idx="${i}"`:''}>
-      <div class="tv-num">VIDEO ${escH(v.n)}${v.pro?' <span style="color:var(--amber)">· ⭐ PRO</span>':''}</div>
+      <div class="tv-num">${/^\d/.test(v.n)?'VIDEO ':''}${escH(v.n)}${v.pro?' <span style="color:var(--amber)">· ⭐ PRO</span>':''}</div>
       <div class="tv-title">${escH(v.title)}</div>
       <div class="tv-desc">${escH(v.desc)}</div>
       <div class="tv-foot">${!ready ? 'Coming soon' : locked ? '🔒 Upgrade to Pro to watch' : '▶ Watch'+(v.length?' · '+escH(v.length):'')}</div>
     </div>`;
+  };
+  g.innerHTML = GROUPS.map(([k,h,d])=>{
+    const items = TRAINING_VIDEOS.map((v,i)=>[v,i]).filter(([v])=>(v.group||'')===k);
+    if(!items.length) return '';
+    return `<div style="grid-column:1/-1;margin:${k?'1.25rem':'0'} 0 -.25rem"><div style="font-size:15px;font-weight:600;color:var(--text)">${escH(h)}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${escH(d)}</div></div>`
+      + items.map(([v,i])=>card(v,i)).join('');
   }).join('');
 }
 function playVideo(i){
@@ -4038,7 +4055,9 @@ async function evAction(action, t){
 function openExportHelp(which){
   const h = EXPORT_HELP[which] || EXPORT_HELP.pm;
   setText('help-title', h.title);
+  const vi = TRAINING_VIDEOS.findIndex(v=>v.group==='files' && v.help===(EXPORT_HELP[which]?which:'pm') && v.url);
   document.getElementById('help-body').innerHTML =
+    (vi>=0 ? `<a class="btn btn-accent btn-sm" data-action="help-video" data-idx="${vi}" style="display:inline-block;margin-bottom:.9rem">▶ Watch the video${TRAINING_VIDEOS[vi].length?' · '+escH(TRAINING_VIDEOS[vi].length):''}</a>` : '') +
     `<ol style="padding-left:1.1rem;font-size:13px;line-height:1.7;color:var(--text)">${h.steps.map(s=>`<li style="margin-bottom:.4rem">${s}</li>`).join('')}</ol>
      <div class="notice notice-info" style="margin-top:1rem;margin-bottom:0">Menu names change when carriers update their sites. The goal is always the same: a CSV or Excel file with one row per charge, including the tracking number and the amount. Stuck? Email <b>info@postagesync.com</b> with a screenshot.</div>`;
   document.getElementById('modal-help').style.display = 'flex';
@@ -5245,6 +5264,7 @@ function bindEvents() {
     if(action === 'goto-page') { e.preventDefault(); showPage(t.dataset.page); return; }
     if(action === 'refresh-plan') { e.preventDefault(); refreshPlan(); return; }
     if(action === 'export-help') { e.preventDefault(); openExportHelp(t.dataset.which); return; }
+    if(action === 'help-video') { document.getElementById('modal-help').style.display = 'none'; playVideo(+t.dataset.idx); return; }
     if(action === 'play-video') { playVideo(+t.dataset.idx); return; }
     if(action === 'close-video') { closeVideo(); return; }
     if(action && action.startsWith('cm-')) { if(action !== 'cm-pref') e.preventDefault(); cmAction(action, t); return; }
@@ -5378,7 +5398,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.18.2');
+  console.log('PostageSync initialized v2.19.1');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
