@@ -225,7 +225,7 @@ a.btn{text-decoration:none}
 .btn-red:hover{background:var(--red-dim)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ── Per-carrier reconcile (v2.19.6) ── */
+/* ── Per-carrier reconcile (v2.19.7) ── */
 .upload-zone.drag,.upload-zone-pm.drag{border-color:var(--accent);background:var(--accent-dim)}
 .carrier-card{display:flex;flex-direction:column;min-width:0}
 .carrier-card .upload-zone{margin-bottom:.6rem}
@@ -378,7 +378,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.19.6</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.19.7</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -447,7 +447,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.19.6</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.19.7</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1751,7 +1751,7 @@ function showPage(name) {
 // FILE LOADING
 // ══════════════════════════════════════════
 // ══════════════════════════════════════════
-// FILE SETS (v2.19.6): many files per box
+// FILE SETS (v2.19.7): many files per box
 // ══════════════════════════════════════════
 const ROLES = ['pm','ups','fedex','dhl','usps'];
 let fileSets = { pm:[], ups:[], fedex:[], dhl:[], usps:[] };   // arrays of { file, warn }
@@ -1988,7 +1988,7 @@ function showQuickMapping(carrier, cols, isRemap=false, rawRows=null, detectedHe
 }
 
 // ══════════════════════════════════════════
-// FILE CHECK (v2.19.6)
+// FILE CHECK (v2.19.7)
 // Looks at a file's column names, file name and tracking-number pattern to warn
 // when a file was added to the wrong box (for example a FedEx file in UPS).
 // ══════════════════════════════════════════
@@ -2416,6 +2416,7 @@ async function startReconciliation(onlyCarrier) {
       const carrierSet = await readFileSet(carrier);
       const raw = carrierSet.rows;
       carrierSet.badFiles.forEach(n=>addNote(carrier, `${n} doesn't have the columns you mapped, so it was skipped.`));
+      if(carrierSet.sameFile) addNote(carrier, `${carrierSet.sameFile} line${carrierSet.sameFile>1?'s appear':' appears'} twice with the same tracking number and amount. Both were counted. If your export was doubled, you may see a false overcharge, so check those shipments.`);
       if(carrierSet.repeated) addNote(carrier, `${carrierSet.repeated} repeated invoice line${carrierSet.repeated>1?'s':''} in overlapping files counted once.`);
       const cols = getColumns(raw);
       let map = columnMaps[carrier];
@@ -2441,7 +2442,8 @@ async function startReconciliation(onlyCarrier) {
       const ADJUSTMENT_KEYWORDS = [
         'adjustment','adjustments','other charges','adjustments & other charges',
         'correction','corrected','dimensional weight','address correction',
-        'residential','delivery area','peak surcharge','large package'
+        'residential','delivery area','peak surcharge','large package',
+        'undeliverable'
       ];
 
       // Auto-detect the type column by scanning column names and values
@@ -2648,23 +2650,26 @@ function rowSig(row) {
 async function readFileSet(role) {
   const map = columnMaps[role];
   const rows = [], badFiles = [], seen = new Set();
-  let repeated = 0;
+  let repeated = 0, sameFile = 0;
   for(const entry of fileSets[role]) {
     const raw = await readFile(entry.file);
     const first = raw[0];
     if(first && map && !((map.tracking in first) && (map.amount in first))) { badFiles.push(entry.file.name); continue; }
-    const mine = [];
+    const mine = [], inThis = new Set();
     for(const row of raw) {
       if(role !== 'pm') {
         const sig = rowSig(row);
         if(seen.has(sig)) { repeated++; continue; }   // already in an earlier file
+        // Same line twice inside ONE file: keep both (could be two real charges) but warn
+        if(map && String(row[map.tracking]||'').trim() && inThis.has(sig)) sameFile++;
+        inThis.add(sig);
         mine.push(sig);
       }
       rows.push(row);
     }
     mine.forEach(x=>seen.add(x));
   }
-  return { rows, badFiles, repeated };
+  return { rows, badFiles, repeated, sameFile };
 }
 
 // Shipments saved in earlier runs: carrier | tracking | billed amount | normal-or-adjustment
@@ -5404,7 +5409,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.19.6');
+  console.log('PostageSync initialized v2.19.7');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
