@@ -225,7 +225,7 @@ a.btn{text-decoration:none}
 .btn-red:hover{background:var(--red-dim)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ── Per-carrier reconcile (v2.18.1) ── */
+/* ── Per-carrier reconcile (v2.18.2) ── */
 .upload-zone.drag,.upload-zone-pm.drag{border-color:var(--accent);background:var(--accent-dim)}
 .carrier-card{display:flex;flex-direction:column;min-width:0}
 .carrier-card .upload-zone{margin-bottom:.6rem}
@@ -378,7 +378,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.18.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.18.2</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -447,7 +447,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.18.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.18.2</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -1751,7 +1751,7 @@ function showPage(name) {
 // FILE LOADING
 // ══════════════════════════════════════════
 // ══════════════════════════════════════════
-// FILE SETS (v2.18.1): many files per box
+// FILE SETS (v2.18.2): many files per box
 // ══════════════════════════════════════════
 const ROLES = ['pm','ups','fedex','dhl','usps'];
 let fileSets = { pm:[], ups:[], fedex:[], dhl:[], usps:[] };   // arrays of { file, warn }
@@ -1988,7 +1988,7 @@ function showQuickMapping(carrier, cols, isRemap=false, rawRows=null, detectedHe
 }
 
 // ══════════════════════════════════════════
-// FILE CHECK (v2.18.1)
+// FILE CHECK (v2.18.2)
 // Looks at a file's column names, file name and tracking-number pattern to warn
 // when a file was added to the wrong box (for example a FedEx file in UPS).
 // ══════════════════════════════════════════
@@ -3258,7 +3258,7 @@ const BASIC_CHECKOUT = 'https://buy.stripe.com/6oU9AN4nodgz6c0goG1sQ00';
 // then paste the link into the url field below. Leave url empty to show "Coming soon".
 const TRAINING_VIDEOS = [
   { n:'01', title:'Overview', desc:'A quick tour of PostageSync: signing in, the dashboard, a first reconciliation, disputes and the watchlist.', length:'6 min', url:'https://drive.google.com/file/d/1_sqR7EzLPlueD8ofssfXevFfXKEv0Nrx/view?usp=drive_link' },
-  { n:'02', title:'Reconcile', desc:'Uploading your shipping software export and carrier invoices, column mapping and reading the results.', length:'4 min', url:'https://drive.google.com/file/d/18yGGSH1jhcrzYwBJ8TyIDuRIE5wLLe2y/view?usp=drive_link' },
+  { n:'02', title:'Reconcile', desc:'Adding your PostalMate / ShipRite reports and carrier invoices, reconciling one carrier at a time, and reading the results.', length:'5 min', url:'https://drive.google.com/file/d/18yGGSH1jhcrzYwBJ8TyIDuRIE5wLLe2y/view?usp=drive_link' },
   { n:'03', title:'History', desc:'Finding, reviewing and deleting past reconciliation runs.', length:'2 min', url:'https://drive.google.com/file/d/1N0zu2Wdxi7JamuwjMT1ngPSx8Y_kRjhj/view?usp=drive_link' },
   { n:'04', pro:true, title:'Disputes', desc:'Writing dispute letters, tracking them and logging the credits you receive.', length:'2 min', url:'https://drive.google.com/file/d/1EqjIJbWSnzqovxfa01LTBNnaOlPGpWLA/view?usp=drive_link' },
   { n:'05', pro:true, title:'Watchlist', desc:'Adding tracking numbers you expect on a future bill, like return labels, and getting flagged when they appear.', length:'2 min', url:'https://drive.google.com/file/d/1Zp8KVlkoSRVTrI7OQgGiYZ52HTOMUDH5/view?usp=drive_link' },
@@ -5378,7 +5378,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.18.1');
+  console.log('PostageSync initialized v2.18.2');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
