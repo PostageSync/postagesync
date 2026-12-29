@@ -225,24 +225,23 @@ a.btn{text-decoration:none}
 .btn-red:hover{background:var(--red-dim)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ── Smart drop zone (v2.17.1) ── */
-.smart-drop{position:relative;border:1px dashed var(--border2);border-radius:var(--radius-lg);background:var(--surface2);padding:1.6rem 1.25rem;text-align:center;cursor:pointer;transition:all .2s}
-.smart-drop:hover,.smart-drop.drag,.smart-drop:focus-visible{border-color:var(--accent);background:var(--accent-dim);outline:none}
-.smart-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.sd-title{font-family:var(--serif);font-size:22px;color:var(--text);letter-spacing:.2px}
-.sd-sub{font-size:12px;color:var(--text2);margin-top:.3rem}
+/* ── Per-carrier reconcile (v2.18.1) ── */
 .upload-zone.drag,.upload-zone-pm.drag{border-color:var(--accent);background:var(--accent-dim)}
-.sd-list{margin-top:.85rem;display:flex;flex-direction:column;gap:.4rem}
-.sd-row{display:grid;grid-template-columns:1fr auto;gap:.5rem .75rem;align-items:center;padding:.5rem .75rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
-.sd-row.ok{border-color:var(--green)}
-.sd-row.ask{border-color:var(--accent)}
-.sd-fn{font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sd-why{font-size:11px;color:var(--text3);margin-top:1px}
-.sd-row select{font-size:12px;max-width:210px}
-.sd-summary{margin-top:.85rem;padding:.75rem 1rem;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface);display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
-.sd-summary.ready{border-color:var(--green)}
-.sd-summary .sd-msg{flex:1;min-width:200px;font-size:12px;color:var(--text2);line-height:1.5}
-.sd-summary .sd-msg b{color:var(--text);font-weight:500}
+.carrier-card{display:flex;flex-direction:column;min-width:0}
+.carrier-card .upload-zone{margin-bottom:.6rem}
+.rbtn{width:100%;margin-top:auto;justify-content:center}
+.rhint{text-align:center;min-height:1em;margin-top:.3rem}
+.fl{display:flex;flex-direction:column;gap:.25rem;margin-top:.5rem}
+.fl:empty{display:none}
+.fl-row{display:flex;align-items:center;gap:.5rem;padding:.3rem .6rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;color:var(--text)}
+.fl-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-x{background:none;border:0;color:var(--text3);cursor:pointer;font-size:13px;padding:0 .2rem}
+.fl-x:hover{color:var(--red)}
+.fl-warn{font-size:11px;color:var(--amber);padding:0 .6rem .2rem}
+.rmsg{font-size:11px;color:var(--text2);margin-top:.4rem;margin-bottom:.4rem;line-height:1.5}
+.rmsg:empty{display:none}
+.rmsg.good{color:var(--green)}
+.rmsg.warn{color:var(--amber)}
 
 /* ── Upload Zone ── */
 .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
@@ -379,7 +378,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
 <div id="auth-screen" class="auth-screen" style="position:relative">
   <div class="auth-card">
     <img src="assets/logo.png" alt="PostageSync" style="width:280px;margin:0 auto 1rem;display:block">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.17.1</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#86755a;margin-top:.35rem;margin-bottom:1.5rem;text-align:center">v2.18.1</div>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">Sign in</button>
@@ -448,7 +447,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="PostageSync" style="width:190px;display:block;margin-bottom:.25rem">
       <div class="logo-sub">by Ship Utah Consulting</div>
-      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.17.1</div>
+      <div style="color:var(--text3);font-size:9px;font-family:var(--mono);margin-top:1px">v2.18.1</div>
     </div>
     <div class="sidebar-user">
       <div id="sb-bizname" style="font-size:12px;font-weight:500">Loading…</div>
@@ -593,90 +592,102 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
     <div id="page-reconcile" class="page">
       <div class="page-header">
         <div class="page-title">New reconciliation</div>
-        <div class="page-desc">Upload carrier invoices and your shipping software export to find billing discrepancies</div>
+        <div class="page-desc">Add your PostalMate / ShipRite reports and your carrier invoices, then reconcile one carrier at a time</div>
       </div>
       <div id="plan-note" class="notice notice-info" style="display:none"></div>
 
-      <div class="section" id="smart-drop-section">
-        <div class="section-head"><span class="section-title">Drop your files</span><span style="font-size:11px;color:var(--text3)">fastest way</span></div>
-        <div class="section-body">
-          <div class="smart-drop" id="smart-drop" role="button" tabindex="0" aria-label="Drop your files here or click to choose">
-            <input type="file" id="file-smart" multiple accept=".xlsx,.xls,.csv" aria-hidden="true" tabindex="-1">
-            <div class="sd-title">Drop all your files here</div>
-            <div class="sd-sub">Your PostalMate / ShipRite export and your carrier invoices, all at once. We sort out which is which.</div>
-          </div>
-          <div class="sd-list" id="sd-list"></div>
-          <div class="sd-summary" id="sd-summary" style="display:none"></div>
-        </div>
-      </div>
-
       <div class="section">
-        <div class="section-head"><span class="section-title">Shipping software export</span></div>
+        <div class="section-head"><span class="section-title">1 · Your PostalMate / ShipRite reports</span></div>
         <div class="section-body">
-          <div class="notice notice-info">Upload your PostalMate or ShipRite export first — this is the quoted price we compare against. Use the <b>same date range</b> as your carrier invoice. <a class="help-link" data-action="export-help" data-which="pm">How do I export this?</a></div>
+          <div class="notice notice-info">Add every report that covers the dates of the invoices you want to check. Behind on a few invoices? Just add all the reports you need. They can overlap, no problem. <a class="help-link" data-action="export-help" data-which="pm">How do I export this?</a></div>
           <div id="cell-pm">
             <div class="upload-zone-pm" id="zone-pm" onclick="if(!event.target.closest('button')&&!event.target.closest('[data-action]'))document.getElementById('file-pm').click()">
-              <input type="file" id="file-pm" accept=".xlsx,.xls,.csv" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
+              <input type="file" id="file-pm" multiple accept=".xlsx,.xls,.csv" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
               <div class="pm-row">
                 <div class="pm-badge">PM</div>
                 <div>
-                  <div style="font-size:13px;font-weight:500">PostalMate / ShipRite export</div>
-                  <div id="fn-pm" style="font-size:11px;color:var(--text3);margin-top:2px">Click to upload .xlsx or .csv</div>
+                  <div style="font-size:13px;font-weight:500">PostalMate / ShipRite reports</div>
+                  <div id="fn-pm" style="font-size:11px;color:var(--text3);margin-top:2px">Click or drop your reports (.xlsx or .csv). You can pick several at once.</div>
                 </div>
                 <div style="margin-left:auto">
                   <span class="uz-dot" id="dot-pm"></span>
                 </div>
               </div>
             </div>
+            <div class="fl" id="fl-pm"></div>
+            <div id="qslot-pm"></div>
+            <div class="rmsg" id="rm-pm"></div>
           </div>
         </div>
       </div>
 
       <div class="section">
-        <div class="section-head"><span class="section-title">Carrier invoices</span></div>
+        <div class="section-head"><span class="section-title">2 · Your carrier invoices</span></div>
         <div class="section-body">
+          <div class="notice notice-info">Add every invoice you haven't checked yet, then press that carrier's button. Shipments you already reconciled before are skipped automatically.</div>
           <div class="upload-grid">
-            <div id="cell-ups">
+            <div id="cell-ups" class="carrier-card">
               <div class="upload-zone" id="zone-ups" onclick="if(!event.target.closest('button')&&!event.target.closest('[data-action]')&&!event.target.closest('[id^=qmap]'))document.getElementById('file-ups').click()">
-                <input type="file" id="file-ups" accept=".xlsx,.xls,.csv" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
+                <input type="file" id="file-ups" multiple accept=".xlsx,.xls,.csv" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
                 <div class="uz-carrier"><div class="carrier-badge cb-ups">UPS</div><span class="uz-name">UPS</span></div>
-                <div id="fn-ups" class="uz-status"><span class="uz-dot" id="dot-ups"></span>Click to upload invoice</div>
+                <div id="fn-ups" class="uz-status"><span class="uz-dot" id="dot-ups"></span>Click or drop invoices</div>
                 <div style="margin-top:.35rem"><a class="help-link" data-action="export-help" data-which="ups">How do I get this file?</a></div>
               </div>
+              <div class="fl" id="fl-ups"></div>
+              <div id="qslot-ups"></div>
+              <div class="rmsg" id="rm-ups"></div>
+              <button type="button" class="btn btn-accent rbtn" id="rbtn-ups" disabled>▶ Reconcile UPS</button>
+              <div class="uz-status rhint" id="rhint-ups"></div>
             </div>
-            <div id="cell-fedex">
+            <div id="cell-fedex" class="carrier-card">
               <div class="upload-zone" id="zone-fedex" onclick="if(!event.target.closest('button')&&!event.target.closest('[data-action]')&&!event.target.closest('[id^=qmap]'))document.getElementById('file-fedex').click()">
-                <input type="file" id="file-fedex" accept=".xlsx,.xls,.csv" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
+                <input type="file" id="file-fedex" multiple accept=".xlsx,.xls,.csv" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
                 <div class="uz-carrier"><div class="carrier-badge cb-fedex">FDX</div><span class="uz-name">FedEx</span></div>
-                <div id="fn-fedex" class="uz-status"><span class="uz-dot" id="dot-fedex"></span>Click to upload invoice</div>
+                <div id="fn-fedex" class="uz-status"><span class="uz-dot" id="dot-fedex"></span>Click or drop invoices</div>
                 <div style="margin-top:.35rem"><a class="help-link" data-action="export-help" data-which="fedex">How do I get this file?</a></div>
               </div>
+              <div class="fl" id="fl-fedex"></div>
+              <div id="qslot-fedex"></div>
+              <div class="rmsg" id="rm-fedex"></div>
+              <button type="button" class="btn btn-accent rbtn" id="rbtn-fedex" disabled>▶ Reconcile FedEx</button>
+              <div class="uz-status rhint" id="rhint-fedex"></div>
             </div>
-            <div id="cell-dhl">
+            <div id="cell-dhl" class="carrier-card">
               <div class="upload-zone" id="zone-dhl" onclick="if(!event.target.closest('button')&&!event.target.closest('[data-action]')&&!event.target.closest('[id^=qmap]'))document.getElementById('file-dhl').click()">
-                <input type="file" id="file-dhl" accept=".xlsx,.xls,.csv" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
+                <input type="file" id="file-dhl" multiple accept=".xlsx,.xls,.csv" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
                 <div class="uz-carrier"><div class="carrier-badge cb-dhl">DHL</div><span class="uz-name">DHL</span></div>
-                <div id="fn-dhl" class="uz-status"><span class="uz-dot" id="dot-dhl"></span>Click to upload invoice</div>
+                <div id="fn-dhl" class="uz-status"><span class="uz-dot" id="dot-dhl"></span>Click or drop invoices</div>
                 <div style="margin-top:.35rem"><a class="help-link" data-action="export-help" data-which="dhl">How do I get this file?</a></div>
               </div>
+              <div class="fl" id="fl-dhl"></div>
+              <div id="qslot-dhl"></div>
+              <div class="rmsg" id="rm-dhl"></div>
+              <button type="button" class="btn btn-accent rbtn" id="rbtn-dhl" disabled>▶ Reconcile DHL</button>
+              <div class="uz-status rhint" id="rhint-dhl"></div>
             </div>
-            <div id="cell-usps">
+            <div id="cell-usps" class="carrier-card">
               <div class="upload-zone" id="zone-usps" onclick="if(!event.target.closest('button')&&!event.target.closest('[data-action]')&&!event.target.closest('[id^=qmap]'))document.getElementById('file-usps').click()">
-                <input type="file" id="file-usps" accept=".xlsx,.xls,.csv" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
+                <input type="file" id="file-usps" multiple accept=".xlsx,.xls,.csv" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
                 <div class="uz-carrier"><div class="carrier-badge cb-usps">USPS</div><span class="uz-name">USPS</span></div>
-                <div id="fn-usps" class="uz-status"><span class="uz-dot" id="dot-usps"></span>Click to upload invoice</div>
+                <div id="fn-usps" class="uz-status"><span class="uz-dot" id="dot-usps"></span>Click or drop invoices</div>
                 <div style="margin-top:.35rem"><a class="help-link" data-action="export-help" data-which="usps">How do I get this file?</a></div>
               </div>
+              <div class="fl" id="fl-usps"></div>
+              <div id="qslot-usps"></div>
+              <div class="rmsg" id="rm-usps"></div>
+              <button type="button" class="btn btn-accent rbtn" id="rbtn-usps" disabled>▶ Reconcile USPS</button>
+              <div class="uz-status rhint" id="rhint-usps"></div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="run-section">
-        <button class="run-btn" id="run-btn" disabled>
+        <button class="run-btn" id="run-btn" disabled style="display:none">
           <span id="run-btn-text">▶ Run reconciliation</span>
         </button>
         <span class="run-status" id="run-status"></span>
+        <a class="help-link" id="clear-all-files" style="cursor:pointer;margin-left:auto;font-size:11px">Clear all files</a>
       </div>
       <div class="privacy-note">🔒 Your files are read in your browser and are not uploaded. Only the results (tracking numbers, amounts and statuses) are saved to your account.</div>
 
@@ -966,13 +977,12 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
             <span style="font-size:11px;background:var(--surface2);color:var(--text2);padding:2px 8px;border-radius:4px;font-family:var(--mono)">$19/mo</span>
           </div>
           <div class="section-body">
-            <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>1 carrier per run</div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>All 4 carriers</div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>PostalMate & ShipRite</div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>Column mapping saved</div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>CSV export</div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>10 saved runs</div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>Dispute letter generator</div>
-            <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>All 4 carriers per run</div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>Carrier scorecards</div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>Tracking-number watchlist</div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:.6rem;display:flex;gap:8px"><span>✕</span>Monthly live Q&amp;A call + recordings</div>
@@ -987,7 +997,7 @@ tbody td{padding:.55rem .85rem;font-family:var(--mono);font-size:11px;white-spac
             <span style="font-size:11px;background:var(--amber-dim);color:var(--amber);padding:2px 8px;border-radius:4px;font-family:var(--mono)">$49/mo</span>
           </div>
           <div class="section-body">
-            <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>All 4 carriers per run</strong></div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span><strong>Everything in Basic</strong></div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>PostalMate & ShipRite</div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>Column mapping saved</div>
             <div style="font-size:12px;color:var(--text2);margin-bottom:.6rem;display:flex;gap:8px"><span style="color:var(--green)">✓</span>CSV & PDF export</div>
@@ -1590,10 +1600,6 @@ async function refreshPlan() {
 
 function showUpgradePrompt(reason) {
   const messages = {
-    'multiple-carriers': {
-      title: 'Multiple carriers require Pro',
-      desc: 'Basic plan supports 1 carrier per run. Upgrade to Pro to reconcile UPS, FedEx, DHL, and USPS all at once.',
-    },
     'history-limit': {
       title: "You've reached the 10-run limit",
       desc: 'Basic plan saves up to 10 reconciliation runs. Upgrade to Pro for unlimited history.',
@@ -1744,41 +1750,143 @@ function showPage(name) {
 // ══════════════════════════════════════════
 // FILE LOADING
 // ══════════════════════════════════════════
-async function fileLoaded(carrier, input) {
-  if(!input.files[0]) return;
-  smartForgetRole(carrier);
-  await assignFile(carrier, input.files[0]);
+// ══════════════════════════════════════════
+// FILE SETS (v2.18.1): many files per box
+// ══════════════════════════════════════════
+const ROLES = ['pm','ups','fedex','dhl','usps'];
+let fileSets = { pm:[], ups:[], fedex:[], dhl:[], usps:[] };   // arrays of { file, warn }
+let runningCarrier = null;
+const repKeyOf = {};
+const lastNotes = {};
+
+function fileKey(f) { return f.name + '|' + f.size + '|' + f.lastModified; }
+function roleLabel(r) { return r === 'pm' ? 'PostalMate / ShipRite export' : (CARRIER_NAMES[r] + ' invoice'); }
+
+async function fileLoaded(role, input) {
+  const files = Array.from(input.files || []);
+  input.value = '';
+  await addFiles(role, files);
 }
 
-async function assignFile(carrier, file) {
-  uploadedFiles[carrier] = file;
-
-  // Update UI
-  if(carrier==='pm') {
-    document.getElementById('fn-pm').textContent = file.name;
-    document.getElementById('dot-pm').classList.add('on');
-    document.getElementById('zone-pm').classList.add('loaded');
-  } else {
-    document.getElementById('fn-'+carrier).innerHTML = `<span class="uz-dot on"></span>${file.name}`;
-    document.getElementById('zone-'+carrier).classList.add('loaded');
+async function addFiles(role, files) {
+  files = Array.from(files || []);
+  if(!files.length) return;
+  const set = fileSets[role];
+  const notes = [];
+  for(const f of files) {
+    if(!/\.(xlsx|xls|csv)$/i.test(f.name)) { notes.push(`${f.name}: only .xlsx, .xls and .csv files work.`); continue; }
+    if(set.some(x=>fileKey(x.file) === fileKey(f))) continue;   // same file added twice
+    const entry = { file:f, warn:'' };
+    try {
+      const raw = await readFileRaw(f);
+      if(!raw || !raw.length) { notes.push(`${f.name}: this file looks empty.`); continue; }
+      const c = classifyFile(f.name, raw);
+      if(c.role && c.role !== role) entry.warn = `This looks like a ${roleLabel(c.role)}, not a ${roleLabel(role)}. Remove it if it's in the wrong box.`;
+    } catch(e) { console.error(e); notes.push(`${f.name}: couldn't read this file.`); continue; }
+    set.push(entry);
   }
+  lastNotes[role] = notes;
+  renderFileList(role);
+  await refreshMappingUI(role);
+  updateRunButtons();
+}
 
-  // Parse columns with auto header detection
+function removeFile(role, idx) {
+  fileSets[role].splice(idx, 1);
+  lastNotes[role] = [];
+  renderFileList(role);
+  refreshMappingUI(role).then(updateRunButtons);
+  updateRunButtons();
+}
+
+function clearRoleFiles(role) {
+  fileSets[role] = [];
+  lastNotes[role] = [];
+  repKeyOf[role] = null;
+  renderFileList(role);
+  const q = document.getElementById('qmap-'+role); if(q) q.remove();
+  updateRunButtons();
+}
+
+function renderFileList(role) {
+  const set = fileSets[role];
+  uploadedFiles[role] = set.length ? set[0].file : null;   // the first file represents the set for column mapping
+  const n = set.length;
+  const fn = document.getElementById('fn-'+role);
+  const zone = document.getElementById('zone-'+role);
+  if(role === 'pm') {
+    if(fn) fn.textContent = n ? `${n} report${n>1?'s':''} added. Click to add more.` : 'Click or drop your reports (.xlsx or .csv). You can pick several at once.';
+    const dot = document.getElementById('dot-pm'); if(dot) dot.classList.toggle('on', n>0);
+  } else if(fn) {
+    fn.innerHTML = `<span class="uz-dot${n?' on':''}" id="dot-${role}"></span>${n ? `${n} invoice file${n>1?'s':''} added. Click to add more.` : 'Click or drop invoices'}`;
+  }
+  if(zone) zone.classList.toggle('loaded', n>0);
+  const list = document.getElementById('fl-'+role);
+  if(!list) return;
+  list.innerHTML = set.map((e,i)=>`<div class="fl-row"><span class="fl-name" title="${escH(e.file.name)}">${escH(e.file.name)}</span><button type="button" class="fl-x" data-rm-file="${role}" data-idx="${i}" aria-label="Remove ${escH(e.file.name)}">✕</button></div>${e.warn?`<div class="fl-warn">${escH(e.warn)}</div>`:''}`).join('')
+    + (lastNotes[role]||[]).map(t=>`<div class="fl-warn">${escH(t)}</div>`).join('');
+}
+
+// Column mapping is done once per box, from its first file, and saved for next time
+async function refreshMappingUI(role) {
+  const rep = fileSets[role].length ? fileSets[role][0].file : null;
+  const existing = document.getElementById('qmap-'+role);
+  if(!rep) { if(existing) existing.remove(); repKeyOf[role] = null; return; }
+  const k = fileKey(rep);
+  if(existing && repKeyOf[role] === k) return;
+  repKeyOf[role] = k;
   try {
-    const raw = await readFile(file);
+    const raw = await readFile(rep);
     const cols = getColumns(raw);
     if(!cols.length) return;
-
-    // If no saved mapping exists → show mapping panel with header detection
-    // If saved mapping exists → show compact summary with re-map option
-    if(!columnMaps[carrier]) {
-      showQuickMapping(carrier, cols, false, raw._rawRows, raw._headerRowIdx||0);
-    } else {
-      showMappingSummary(carrier, cols);
-    }
+    if(!columnMaps[role]) showQuickMapping(role, cols, false, raw._rawRows, raw._headerRowIdx||0);
+    else showMappingSummary(role, cols);
   } catch(e) { console.error(e); }
+}
 
-  checkRunReady();
+function setCardMsg(role, lines, kind) {
+  const el = document.getElementById('rm-'+role); if(!el) return;
+  el.className = 'rmsg' + (kind ? ' '+kind : '');
+  el.innerHTML = (lines||[]).map(escH).join('<br>');
+}
+
+function updateRunButtons() {
+  const pmN = fileSets.pm.length;
+  ['ups','fedex','dhl','usps'].forEach(c=>{
+    const btn = document.getElementById('rbtn-'+c); const hint = document.getElementById('rhint-'+c);
+    if(!btn) return;
+    const n = fileSets[c].length;
+    let why = '';
+    if(n && !pmN) why = 'Add your PostalMate / ShipRite reports first';
+    else if(n && !columnMaps.pm) why = 'Confirm the PostalMate / ShipRite column mapping first';
+    else if(n && !columnMaps[c]) why = `Confirm the ${CARRIER_NAMES[c]} column mapping above first`;
+    btn.disabled = !n || !!why || !!runningCarrier;
+    btn.textContent = runningCarrier === c ? '⟳ Reconciling…' : `▶ Reconcile ${CARRIER_NAMES[c]}${n>1?` (${n} files)`:''}`;
+    if(hint) hint.textContent = why;
+  });
+}
+
+function fileSetsInit() {
+  ROLES.forEach(role=>{
+    const z = document.getElementById('zone-'+role);
+    if(z) {
+      z.addEventListener('dragover', e=>{ e.preventDefault(); z.classList.add('drag'); });
+      z.addEventListener('dragleave', ()=>z.classList.remove('drag'));
+      z.addEventListener('drop', e=>{ e.preventDefault(); z.classList.remove('drag'); addFiles(role, e.dataTransfer.files); });
+    }
+    const cell = document.getElementById('cell-'+role);
+    if(cell) cell.addEventListener('click', e=>{
+      const x = e.target.closest('[data-rm-file]');
+      if(x) { e.stopPropagation(); removeFile(x.getAttribute('data-rm-file'), parseInt(x.getAttribute('data-idx'),10)); }
+    });
+    const rb = document.getElementById('rbtn-'+role);
+    if(rb) rb.addEventListener('click', ()=>startReconciliation(role));
+  });
+  const clr = document.getElementById('clear-all-files');
+  if(clr) clr.addEventListener('click', ()=>{ resetUploads(); });
+  // A file dropped outside a box must never make the browser navigate away from the app
+  window.addEventListener('dragover', e=>{ if(e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes('Files')) e.preventDefault(); });
+  window.addEventListener('drop', e=>{ if(e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes('Files')) e.preventDefault(); });
 }
 
 function showMappingSummary(carrier, cols) {
@@ -1786,9 +1894,9 @@ function showMappingSummary(carrier, cols) {
   const existing = document.getElementById('qmap-'+carrier);
   if(existing) existing.remove();
 
-  // Insert inside the cell wrapper so it stays in the same grid slot
+  // Insert into the box's mapping slot so it stays in the same grid slot
   const cellId = 'cell-'+carrier;
-  const cell = document.getElementById(cellId);
+  const cell = document.getElementById('qslot-'+carrier) || document.getElementById(cellId);
   if(!cell) return;
   const html = `<div id="qmap-${carrier}" style="margin-top:.5rem;padding:.5rem .75rem;background:var(--green-dim);border:1px solid var(--green);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.35rem">
     <span style="font-size:11px;color:var(--green);flex:1">✓ Confirmed — <b>${map.tracking}</b> · <b>${map.amount}</b></span>
@@ -1853,7 +1961,7 @@ function showQuickMapping(carrier, cols, isRemap=false, rawRows=null, detectedHe
   </div>`;
 
   const cellId = 'cell-'+carrier;
-  const cell = document.getElementById(cellId);
+  const cell = document.getElementById('qslot-'+carrier) || document.getElementById(cellId);
   const existing = document.getElementById('qmap-'+carrier);
   if(existing) existing.remove();
   if(cell) {
@@ -1880,10 +1988,9 @@ function showQuickMapping(carrier, cols, isRemap=false, rawRows=null, detectedHe
 }
 
 // ══════════════════════════════════════════
-// SMART DROP ZONE (v2.17.1)
-// Drop everything at once; each file is sorted to the right slot by its
-// column names, file name and tracking-number pattern. Saved column maps are
-// reused, so after the first time there is nothing to map.
+// FILE CHECK (v2.18.1)
+// Looks at a file's column names, file name and tracking-number pattern to warn
+// when a file was added to the wrong box (for example a FedEx file in UPS).
 // ══════════════════════════════════════════
 const SMART_ROLE_NAMES = { pm:'PostalMate / ShipRite export', ups:'UPS', fedex:'FedEx', dhl:'DHL', usps:'USPS' };
 const SMART_SIGS = {
@@ -1906,8 +2013,6 @@ const SMART_TRACK_PATTERNS = {
   dhl:   /^(\d{10}|JD\d{18})$/,
   usps:  /^((420\d{5}(\d{4})?)?9[2-5]\d{20}|[A-Z]{2}\d{9}US)$/,
 };
-let smartFiles = [];   // {id,file,name,role,guess,reason,state:'reading'|'ok'|'ask'|'skip'}
-let smartSeq = 0;
 
 function smartNorm(s){ return String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,''); }
 function smartNormTk(s){ return String(s==null?'':s).replace(/[\s'`"\-]/g,'').toUpperCase(); }
@@ -1974,191 +2079,6 @@ function classifyFile(name, rawRows) {
   return { role: confident ? top : null, guess: scores[top] > 0 ? top : null, scores, reason, label: label(top) };
 }
 
-function smartClearSlot(role) {
-  uploadedFiles[role] = null;
-  if(role === 'pm') {
-    document.getElementById('fn-pm').textContent = 'Click to upload .xlsx or .csv';
-    document.getElementById('dot-pm').classList.remove('on');
-  } else {
-    const fnEl = document.getElementById('fn-'+role);
-    if(fnEl) fnEl.innerHTML = `<span class="uz-dot" id="dot-${role}"></span>Click to upload invoice`;
-  }
-  const z = document.getElementById('zone-'+role); if(z) z.classList.remove('loaded');
-  const inp = document.getElementById('file-'+role); if(inp) inp.value = '';
-  const q = document.getElementById('qmap-'+role); if(q) q.remove();
-  checkRunReady();
-}
-
-// A file was put into a slot by hand: any drop-zone entry that held that slot lets go of it
-function smartForgetRole(role) {
-  let changed = false;
-  smartFiles.forEach(e=>{
-    if(e.role === role) { e.role = null; e.state = 'ask'; e.reason = 'Replaced by the file you chose in its box below'; changed = true; }
-  });
-  if(changed) smartRenderList();
-}
-
-async function smartAssign(e, role) {
-  if(e.role && uploadedFiles[e.role] === e.file) smartClearSlot(e.role);
-  smartFiles.forEach(x=>{
-    if(x !== e && x.role === role) { x.role = null; x.state = 'ask'; x.reason = `Replaced by ${e.name}`; }
-  });
-  e.role = role; e.state = 'ok';
-  await assignFile(role, e.file);
-}
-
-async function smartAddFiles(fileList) {
-  const files = Array.from(fileList || []);
-  if(!files.length) return;
-  const entries = [];
-  files.forEach(f=>{
-    const dup = smartFiles.some(x=>x.name===f.name && x.file.size===f.size && x.file.lastModified===f.lastModified);
-    if(dup) return;
-    const e = { id:++smartSeq, file:f, name:f.name, role:null, guess:null, reason:'', state:'reading' };
-    entries.push(e); smartFiles.push(e);
-  });
-  smartRenderList(); smartRenderSummary();
-
-  for(const e of entries) {
-    if(!/\.(xlsx|xls|csv)$/i.test(e.name)) { e.state = 'skip'; e.reason = 'Only .xlsx, .xls and .csv files work here'; smartRenderList(); continue; }
-    try {
-      const raw = await readFileRaw(e.file);
-      if(!raw || !raw.length) { e.state = 'skip'; e.reason = 'This file looks empty'; smartRenderList(); continue; }
-      const c = classifyFile(e.name, raw);
-      e.guess = c.guess; e.reason = c.reason;
-      if(c.role && !uploadedFiles[c.role]) {
-        e.reason = `${c.reason} → ${SMART_ROLE_NAMES[c.role]}`;
-        await smartAssign(e, c.role);
-      } else if(c.role) {
-        e.state = 'ask';
-        e.reason = `Looks like ${SMART_ROLE_NAMES[c.role]}, but one is already loaded. Pick it here to swap.`;
-      } else {
-        e.state = 'ask';
-        e.reason = c.guess ? `Not sure. Best guess: ${SMART_ROLE_NAMES[c.guess]}.` : c.reason + '.';
-      }
-    } catch(err) { console.error(err); e.state = 'skip'; e.reason = "Couldn't read this file"; }
-    smartRenderList();
-  }
-  checkRunReady();
-  // First time for a carrier: bring the one-time mapping check into view
-  const pending = ['pm','ups','fedex','dhl','usps'].filter(r=>uploadedFiles[r] && !columnMaps[r]);
-  if(pending.length && !smartFiles.some(x=>x.state==='ask')) {
-    const q = document.getElementById('qmap-'+pending[0]);
-    if(q) q.scrollIntoView({behavior:'smooth', block:'center'});
-  }
-}
-
-async function smartSetRole(id, value) {
-  const e = smartFiles.find(x=>x.id===id); if(!e) return;
-  if(value === 'skip' || value === '') {
-    if(e.role && uploadedFiles[e.role] === e.file) smartClearSlot(e.role);
-    e.role = null;
-    e.state = value === 'skip' ? 'skip' : 'ask';
-    e.reason = value === 'skip' ? "Not used" : 'Pick what this file is';
-  } else {
-    e.reason = 'You chose ' + SMART_ROLE_NAMES[value];
-    await smartAssign(e, value);
-  }
-  smartRenderList(); checkRunReady();
-}
-
-function smartRenderList() {
-  const el = document.getElementById('sd-list'); if(!el) return;
-  if(!smartFiles.length) { el.innerHTML = ''; return; }
-  const opts = sel => `<option value=""${!sel?' selected':''}>Which is this?</option>` +
-    Object.keys(SMART_ROLE_NAMES).map(k=>`<option value="${k}"${sel===k?' selected':''}>${SMART_ROLE_NAMES[k]}</option>`).join('') +
-    `<option value="skip"${sel==='skip'?' selected':''}>Don't use this file</option>`;
-  el.innerHTML = smartFiles.map(e=>{
-    const cls = e.state==='ok' ? 'ok' : e.state==='ask' ? 'ask' : '';
-    const why = e.state==='reading' ? 'Reading…' : escH(e.reason||'');
-    const sel = e.state==='ok' ? e.role : e.state==='skip' ? 'skip' : '';
-    return `<div class="sd-row ${cls}" data-sd-row="${e.id}">
-      <div style="min-width:0"><div class="sd-fn" title="${escH(e.name)}">${e.state==='ok'?'✓ ':''}${escH(e.name)}</div><div class="sd-why">${why}</div></div>
-      ${e.state==='reading' ? '' : `<select class="mapping-select" data-sd-id="${e.id}" aria-label="What is ${escH(e.name)}?">${opts(sel)}</select>`}
-    </div>`;
-  }).join('') + `<div style="text-align:right"><a class="help-link" data-sd-clear="1" style="cursor:pointer">Start over</a></div>`;
-}
-
-function smartReady() {
-  const carriers = ['ups','fedex','dhl','usps'].filter(c=>uploadedFiles[c]);
-  const needMap = ['pm'].concat(carriers).filter(r=>uploadedFiles[r] && !columnMaps[r]);
-  return { carriers, hasPM:!!uploadedFiles.pm, needMap, ready: !!uploadedFiles.pm && carriers.length>0 && needMap.length===0 };
-}
-
-function smartRenderSummary() {
-  const el = document.getElementById('sd-summary'); if(!el) return;
-  if(!smartFiles.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
-  const st = smartReady();
-  const reading = smartFiles.some(e=>e.state==='reading');
-  const asking = smartFiles.filter(e=>e.state==='ask').length;
-  let msg = '', btn = '', ready = false;
-  if(reading) msg = 'Reading your files…';
-  else if(!st.hasPM) msg = 'Still needed: your <b>PostalMate / ShipRite export</b>.';
-  else if(!st.carriers.length) msg = 'Still needed: at least one <b>carrier invoice</b>.';
-  else if(st.needMap.length) {
-    msg = `First time for <b>${st.needMap.map(r=>r==='pm'?'your shipping software export':SMART_ROLE_NAMES[r]).join(', ')}</b>: confirm the column mapping below. We remember it after this.`;
-    btn = `<button class="btn btn-outline btn-sm" data-sd-goto="${st.needMap[0]}">Show me ↓</button>`;
-  } else {
-    ready = true;
-    msg = `Ready: <b>${SMART_ROLE_NAMES.pm}</b> + ${st.carriers.map(c=>`<b>${SMART_ROLE_NAMES[c]}</b>`).join(', ')}.`;
-    btn = `<button class="btn btn-accent" data-sd-run="1">▶ Run reconciliation</button>`;
-  }
-  if(!reading && asking) msg += ` ${asking} file${asking>1?'s are':' is'} not being used until you pick what ${asking>1?'they are':'it is'}.`;
-  if(ready && window.userPlan==='basic' && st.carriers.length>1) msg += ' Basic runs one carrier at a time, so remove the extras or upgrade.';
-  if(ready && window.userPlan==='free') msg += ' Your one free run uses exactly these files, so check the list first.';
-  el.className = 'sd-summary' + (ready ? ' ready' : '');
-  el.style.display = 'flex';
-  el.innerHTML = `<div class="sd-msg">${msg}</div>${btn}`;
-}
-
-function smartInit() {
-  const sd = document.getElementById('smart-drop');
-  const sdIn = document.getElementById('file-smart');
-  if(sd && sdIn) {
-    sdIn.addEventListener('change', ()=>{ smartAddFiles(sdIn.files); sdIn.value = ''; });
-    ['dragenter','dragover'].forEach(ev=>sd.addEventListener(ev, e=>{ e.preventDefault(); sd.classList.add('drag'); }));
-    sd.addEventListener('dragleave', ()=>sd.classList.remove('drag'));
-    sd.addEventListener('drop', e=>{ e.preventDefault(); sd.classList.remove('drag'); smartAddFiles(e.dataTransfer.files); });
-    sd.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); sdIn.click(); } });
-  }
-  const list = document.getElementById('sd-list');
-  if(list) {
-    list.addEventListener('change', e=>{
-      const s = e.target.closest('[data-sd-id]'); if(s) smartSetRole(parseInt(s.getAttribute('data-sd-id'),10), s.value);
-    });
-    list.addEventListener('click', e=>{
-      if(e.target.closest('[data-sd-clear]')) resetUploads();
-    });
-  }
-  const sum = document.getElementById('sd-summary');
-  if(sum) sum.addEventListener('click', e=>{
-    const run = e.target.closest('[data-sd-run]');
-    if(run) { const rb = document.getElementById('run-btn'); if(smartReady().ready && rb && !rb.disabled) startReconciliation(); return; }
-    const go = e.target.closest('[data-sd-goto]');
-    if(go) { const q = document.getElementById('qmap-'+go.getAttribute('data-sd-goto')); if(q) q.scrollIntoView({behavior:'smooth', block:'center'}); }
-  });
-  // Dropping a file straight onto a slot works too
-  ['pm','ups','fedex','dhl','usps'].forEach(role=>{
-    const z = document.getElementById('zone-'+role); if(!z) return;
-    z.addEventListener('dragover', e=>{ e.preventDefault(); z.classList.add('drag'); });
-    z.addEventListener('dragleave', ()=>z.classList.remove('drag'));
-    z.addEventListener('drop', e=>{
-      e.preventDefault(); z.classList.remove('drag');
-      const f = e.dataTransfer.files && e.dataTransfer.files[0];
-      if(f) { smartForgetRole(role); assignFile(role, f); }
-    });
-  });
-  // A file dropped anywhere else must never make the browser navigate away from the app
-  window.addEventListener('dragover', e=>{ if(e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes('Files')) e.preventDefault(); });
-  window.addEventListener('drop', e=>{
-    if(e.defaultPrevented) return;
-    if(!(e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes('Files'))) return;
-    e.preventDefault();
-    const pg = document.getElementById('page-reconcile');
-    if(pg && pg.classList.contains('active') && e.dataTransfer.files.length) smartAddFiles(e.dataTransfer.files);
-  });
-}
-
 // Re-parse file with a user-selected header row
 async function reParseWithHeaderRow(carrier, headerRowIdx) {
   const file = uploadedFiles[carrier];
@@ -2202,53 +2122,14 @@ async function saveQuickMapping(carrier) {
   checkRunReady();
 }
 
-function checkRunReady() {
-  const hasPM = !!uploadedFiles.pm;
-  const hasCarrier = ['ups','fedex','dhl','usps'].some(c=>uploadedFiles[c]);
-  document.getElementById('run-btn').disabled = !(hasPM && hasCarrier);
-  smartRenderSummary();
-}
+function checkRunReady() { updateRunButtons(); }
 
 function resetUploads() {
-  // Clear file objects and edited quotes
-  uploadedFiles = { ups:null, fedex:null, dhl:null, usps:null, pm:null };
+  ROLES.forEach(r=>clearRoleFiles(r));
+  ROLES.forEach(r=>setCardMsg(r, []));
   editedQuotes = {};
-
-  // Reset PM zone
-  document.getElementById('fn-pm').textContent = 'Click to upload .xlsx or .csv';
-  document.getElementById('dot-pm').classList.remove('on');
-  document.getElementById('zone-pm').classList.remove('loaded');
-  const filePm = document.getElementById('file-pm');
-  if(filePm) filePm.value = '';
-
-  // Reset carrier zones
-  ['ups','fedex','dhl','usps'].forEach(carrier => {
-    const dotEl = document.getElementById('dot-'+carrier);
-    const fnEl = document.getElementById('fn-'+carrier);
-    const zoneEl = document.getElementById('zone-'+carrier);
-    const fileEl = document.getElementById('file-'+carrier);
-    if(dotEl) { dotEl.classList.remove('on'); }
-    if(fnEl) fnEl.innerHTML = `<span class="uz-dot" id="dot-${carrier}"></span>Click to upload invoice`;
-    if(zoneEl) zoneEl.classList.remove('loaded');
-    if(fileEl) fileEl.value = '';
-
-    // Remove mapping panels
-    const qmap = document.getElementById('qmap-'+carrier);
-    if(qmap) qmap.remove();
-  });
-
-  // Remove PM mapping panel
-  const qmapPm = document.getElementById('qmap-pm');
-  if(qmapPm) qmapPm.remove();
-
-  // Disable run button
   document.getElementById('run-btn').disabled = true;
   document.getElementById('run-btn-text').textContent = '▶ Run reconciliation';
-
-  // Clear the smart drop list
-  smartFiles = [];
-  smartRenderList();
-  smartRenderSummary();
 }
 
 // ══════════════════════════════════════════
@@ -2471,7 +2352,10 @@ async function saveMappingAndContinue() { await confirmInlineMapping(); }
 // ══════════════════════════════════════════
 // RECONCILIATION ENGINE
 // ══════════════════════════════════════════
-async function startReconciliation() {
+async function startReconciliation(onlyCarrier) {
+  if(typeof onlyCarrier !== 'string') onlyCarrier = null;
+  runningCarrier = onlyCarrier;
+  updateRunButtons();
   document.getElementById('run-btn').disabled = true;
   document.getElementById('run-btn-text').textContent = '⟳ Processing…';
   document.getElementById('run-status').textContent = '';
@@ -2484,16 +2368,20 @@ async function startReconciliation() {
       showUpgradePrompt('free-used');
       resetRunBtn(); return;
     }
-    // Basic plan — only allow 1 carrier per run
-    const allUploaded = ['ups','fedex','dhl','usps'].filter(c=>uploadedFiles[c]);
-    if(window.userPlan === 'basic' && allUploaded.length > 1) {
-      setStatus('⚠ Basic plan: 1 carrier per run');
-      showUpgradePrompt('multiple-carriers');
+    // One carrier per button press (or every carrier that has files, if called without one)
+    const carrierList = onlyCarrier ? [onlyCarrier] : ['ups','fedex','dhl','usps'].filter(c=>fileSets[c].length);
+    if(!fileSets.pm.length) {
+      setStatus('⚠ Add your PostalMate / ShipRite reports first');
       resetRunBtn(); return;
     }
+    if(!carrierList.length || carrierList.some(c=>!fileSets[c].length)) {
+      setStatus('⚠ Add this carrier\'s invoices first');
+      resetRunBtn(); return;
+    }
+    carrierList.forEach(c=>setCardMsg(c, []));
+    setCardMsg('pm', []);
 
     // Check all column mappings are confirmed before running
-    const carrierList = ['ups','fedex','dhl','usps'].filter(c=>uploadedFiles[c]);
     if(!columnMaps['pm']) {
       setStatus('⚠ Please confirm PostalMate column mapping first');
       resetRunBtn(); return;
@@ -2505,12 +2393,15 @@ async function startReconciliation() {
       }
     }
 
-    setStatus('Reading PostalMate/ShipRite file…');
-    const pmRaw = await readFile(uploadedFiles.pm);
-    let pmMap = columnMaps['pm'];
+    setStatus(`Reading ${fileSets.pm.length} PostalMate/ShipRite report${fileSets.pm.length>1?'s':''}…`);
+    const pmMap = columnMaps['pm'];
+    const pmSet = await readFileSet('pm');
+    const runNotes = {};   // role -> [messages]
+    const addNote = (role, msg) => { (runNotes[role] = runNotes[role] || []).push(msg); };
+    pmSet.badFiles.forEach(n=>addNote('pm', `${n} doesn't have the columns you mapped, so it was skipped.`));
 
     const pmLookup = {};
-    pmRaw.forEach(row=>{
+    pmSet.rows.forEach(row=>{
       const tk = String(row[pmMap.tracking]||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
       const amt = parseAmount(row[pmMap.amount]);
       if(tk && amt!==null) pmLookup[tk] = amt;
@@ -2521,8 +2412,11 @@ async function startReconciliation() {
     const runDateRanges = {}; // track date ranges per carrier for overlap detection
 
     for(const carrier of carrierList) {
-      setStatus('Processing ' + CARRIER_NAMES[carrier] + ' invoice…');
-      const raw = await readFile(uploadedFiles[carrier]);
+      setStatus('Processing ' + CARRIER_NAMES[carrier] + (fileSets[carrier].length>1 ? ` (${fileSets[carrier].length} invoice files)…` : ' invoice…'));
+      const carrierSet = await readFileSet(carrier);
+      const raw = carrierSet.rows;
+      carrierSet.badFiles.forEach(n=>addNote(carrier, `${n} doesn't have the columns you mapped, so it was skipped.`));
+      if(carrierSet.repeated) addNote(carrier, `${carrierSet.repeated} repeated invoice line${carrierSet.repeated>1?'s':''} in overlapping files counted once.`);
       const cols = getColumns(raw);
       let map = columnMaps[carrier];
 
@@ -2541,39 +2435,6 @@ async function startReconciliation() {
         dateMin = new Date(Math.min(...dates.map(d=>d.getTime())));
         dateMax = new Date(Math.max(...dates.map(d=>d.getTime())));
         runDateRanges[carrier] = { min: dateMin, max: dateMax };
-      }
-
-      // Check for overlapping runs in history
-      if(dateMin && dateMax && allHistory.length) {
-        const overlapping = allHistory.filter(run => {
-          const s = run.summary;
-          if(!s.carriers?.includes(carrier)) return false;
-          if(!s.date_min || !s.date_max) return false;
-          const hMin = new Date(s.date_min);
-          const hMax = new Date(s.date_max);
-          return dateMin <= hMax && dateMax >= hMin;
-        });
-        if(overlapping.length) {
-          const overlapDates = overlapping.map(r=>{
-            const s = r.summary;
-            return `${new Date(s.date_min).toLocaleDateString()} – ${new Date(s.date_max).toLocaleDateString()}`;
-          }).join(', ');
-          const proceed = confirm(
-            `⚠ Overlap detected for ${CARRIER_NAMES[carrier]}!
-
-` +
-            `This invoice covers ${dateMin.toLocaleDateString()} – ${dateMax.toLocaleDateString()}.
-
-` +
-            `You already have ${overlapping.length} run(s) covering: ${overlapDates}.
-
-` +
-            `Running this may create duplicate data in your dashboard totals.
-
-Continue anyway?`
-          );
-          if(!proceed) { resetRunBtn(); return; }
-        }
       }
 
       // Adjustment type keywords — these charges get quoted=$0, status=adjustment
@@ -2720,32 +2581,112 @@ Continue anyway?`
       });
     }
 
-    reconRows = allRows;
+    // Skip shipments already reconciled in an earlier saved run (same carrier, tracking number and billed amount)
+    setStatus('Checking for shipments you already reconciled…');
+    const seenKeys = await loadReconciledKeys();
+    const totalFound = allRows.length;
+    const freshRows = allRows.filter(r=>!seenKeys.has(reconKey(r)));
+    const skippedDup = totalFound - freshRows.length;
+    const showNotes = () => Object.keys(runNotes).forEach(r=>setCardMsg(r, runNotes[r], 'warn'));
+
+    if(!freshRows.length) {
+      showNotes();
+      if(totalFound) {
+        const msg = `Nothing new: all ${totalFound} shipment${totalFound>1?'s were':' was'} already reconciled earlier.`;
+        setStatus(msg);
+        carrierList.forEach(c=>{ clearRoleFiles(c); setCardMsg(c, [msg].concat(runNotes[c]||[]), 'good'); });
+      } else {
+        setStatus('No shipments found in these files. Check the column mapping.');
+      }
+      resetRunBtn(); return;
+    }
+
+    reconRows = freshRows;
     resetResultView();
     setLastRunMeta(runDateRanges);
-    await recordWatchFinds(allRows);
+    await recordWatchFinds(freshRows);
     renderResults();
-    setStatus(`✓ ${allRows.length} shipments reconciled`);
+    setStatus(`✓ ${freshRows.length} shipment${freshRows.length>1?'s':''} reconciled` + (skippedDup ? ` · ${skippedDup} already reconciled earlier, skipped` : ''));
+    const rc = document.getElementById('recon-results');
+    if(rc) rc.scrollIntoView({behavior:'smooth', block:'start'});
 
     // Save run to Supabase
-    await saveRunToHistory(allRows, runDateRanges);
+    await saveRunToHistory(freshRows, runDateRanges);
     await loadDashboard();
     await loadHistory();
 
-    // Clear all uploads after successful run to prevent accidental re-use
-    resetUploads();
+    // Done with this carrier's files (the PostalMate / ShipRite reports stay for the next carrier)
+    editedQuotes = {};
+    carrierList.forEach(c=>{
+      clearRoleFiles(c);
+      const lines = [`${freshRows.filter(r=>r.carrier===c).length} reconciled` + (skippedDup ? `, ${skippedDup} already reconciled earlier and skipped` : '')].concat(runNotes[c]||[]);
+      setCardMsg(c, lines, 'good');
+    });
+    setCardMsg('pm', runNotes.pm||[], 'warn');
 
   } catch(e) {
     setStatus('Error: '+e.message);
     console.error(e);
   }
 
+  runningCarrier = null;
+  updateRunButtons();
   document.getElementById('run-btn').disabled = false;
   document.getElementById('run-btn-text').textContent = '▶ Run reconciliation';
 }
 
+// Read every file in a box and combine the rows. Files with the wrong columns are skipped, and
+// invoice lines that appear in more than one overlapping file are counted once.
+function rowSig(row) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  const str = Object.values(row).join('\u0001');
+  for(let i=0, ch; i<str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1>>>0);
+}
+async function readFileSet(role) {
+  const map = columnMaps[role];
+  const rows = [], badFiles = [], seen = new Set();
+  let repeated = 0;
+  for(const entry of fileSets[role]) {
+    const raw = await readFile(entry.file);
+    const first = raw[0];
+    if(first && map && !((map.tracking in first) && (map.amount in first))) { badFiles.push(entry.file.name); continue; }
+    const mine = [];
+    for(const row of raw) {
+      if(role !== 'pm') {
+        const sig = rowSig(row);
+        if(seen.has(sig)) { repeated++; continue; }   // already in an earlier file
+        mine.push(sig);
+      }
+      rows.push(row);
+    }
+    mine.forEach(x=>seen.add(x));
+  }
+  return { rows, badFiles, repeated };
+}
+
+// Shipments saved in earlier runs: carrier | tracking | billed amount | normal-or-adjustment
+function reconKey(r) { return [r.carrier, normTk(r.tk), (+r.billed).toFixed(2), r.status==='adjustment'?'a':'n'].join('|'); }
+async function loadReconciledKeys() {
+  const keys = new Set();
+  if(!currentUser || window.userPlan === 'free') return keys;
+  const page = 200; let from = 0;
+  for(;;) {
+    const { data, error } = await sb.from('recon_runs').select('rows').eq('user_id', currentUser.id).order('run_at',{ascending:false}).range(from, from+page-1);
+    if(error || !data || !data.length) break;
+    data.forEach(run=>(run.rows||[]).forEach(r=>keys.add(reconKey(r))));
+    if(data.length < page) break;
+    from += page;
+  }
+  return keys;
+}
+
 function setStatus(msg) { document.getElementById('run-status').textContent = msg; }
 function resetRunBtn() {
+  runningCarrier = null;
+  updateRunButtons();
   document.getElementById('run-btn').disabled = false;
   document.getElementById('run-btn-text').textContent = '▶ Run reconciliation';
 }
@@ -4110,12 +4051,12 @@ function updatePlanNote(){
     el.style.display = 'block';
     el.innerHTML = (userProfile && userProfile.free_run_used)
       ? `<b>Your free run is used.</b> <a class="help-link" data-action="goto-page" data-page="upgrade">Choose a plan to keep reconciling →</a>`
-      : `<b>Free account:</b> one full reconciliation, any carriers. It isn't saved, and export and dispute tools come with a paid plan.`;
+      : `<b>Free account:</b> one full reconciliation of one carrier, with as many of its invoices as you like. It isn't saved, and export and dispute tools come with a paid plan.`;
     return;
   }
   if(window.userPlan === 'basic') {
     el.style.display = 'block';
-    el.innerHTML = `<b>Basic plan:</b> 1 carrier per run · ${allHistory.length} of 10 saved runs used. <a class="help-link" data-action="goto-page" data-page="upgrade">Upgrade to Pro for multi-carrier runs, unlimited history, dispute tracking, the watchlist and adjustment tips →</a>`;
+    el.innerHTML = `<b>Basic plan:</b> ${allHistory.length} of 10 saved runs used. <a class="help-link" data-action="goto-page" data-page="upgrade">Upgrade to Pro for unlimited history, dispute tracking, the watchlist and adjustment tips →</a>`;
   } else el.style.display = 'none';
 }
 
@@ -5278,7 +5219,7 @@ function bindEvents() {
     if(el) el.addEventListener('change', ()=>fileLoaded(carrier, el));
   });
 
-  smartInit();
+  fileSetsInit();
 
   // File inputs cover the zones via CSS (position:absolute, opacity:0)
   // Just prevent clicks on buttons/mapping panels from triggering file picker
@@ -5437,7 +5378,7 @@ function startApp() {
   // Bind UI events immediately so the auth screen is interactive
   // even if the session check below is slow or fails
   bindEvents();
-  console.log('PostageSync initialized v2.17.1');
+  console.log('PostageSync initialized v2.18.1');
   // Links like https://app.postagesync.com/#signup open the Create account tab
   if(/^#signup$/i.test(window.location.hash) || /[?&]signup\b/i.test(window.location.search)) switchAuthTab('signup');
 
@@ -5529,7 +5470,7 @@ Key facts about PostageSync:
 - "Not in software" usually means the carrier invoice covers a different date range than the PostalMate export — fix by exporting PostalMate for a wider date window (60-90 days)
 - Adjustment charges (e.g. UPS residential surcharges) are automatically detected and shown separately
 - Users can generate dispute letters for overcharges and adjustments
-- Basic plan: 1 carrier per run, 10 saved runs. Pro plan: multiple carriers per run, unlimited history, dispute letters and tracker, scorecards, the tracking-number watchlist, and adjustment tips
+- Basic plan: all carriers, 10 saved runs. Pro plan: unlimited history, dispute letters and tracker, scorecards, the tracking-number watchlist, and adjustment tips
 - Click any summary card on the results page to filter the table; use the search box to find a tracking number
 - Adjustment rows have a Tips button (Pro) explaining why the charge probably happened and how to avoid it
 - Community page: subscribers can post questions, tips and feature requests, attach images and links, edit their posts and reply to each other; announcements come from PostageSync staff; members get emails about replies and announcements and can turn them off in Settings → Community emails
